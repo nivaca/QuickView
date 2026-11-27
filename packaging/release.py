@@ -48,9 +48,11 @@ y deteniéndose en lo primero que falle:
 7. Salvo con --no-zenodo, sube build/zenodo/ a Zenodo y lo publica, con un DOI
    nuevo (el token de $ZENODO_TOKEN o del llavero); con --zenodo-draft queda
    como borrador, para publicarlo a mano.
-8. Borra build/release/ y build/zenodo/: aquí solo se quedan los RPM (en
-   build/rpm/, y la copia del binario en dist/, que no guarda nada más); las
-   forjas, Copr y Zenodo tienen el resto.
+8. Copia a dist/ el zip y el código fuente del depósito
+   (quickview-VERSIÓN-source.tar.gz), en lugar de los de versiones
+   anteriores: dist/ guarda solo eso y el RPM binario, lo último de cada
+   clase. Luego borra build/release/ y build/zenodo/ (los RPM se quedan
+   también en build/rpm/); las forjas, Copr y Zenodo tienen el resto.
 
 --dry-run hace el paso 1 y escribe lo que escribiría el paso 2, las órdenes
 de la etiqueta firmada, de la construcción y de la firma, los archivos que
@@ -79,7 +81,8 @@ CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
 VERSION_FILE = os.path.join(ROOT, "version.py")
 KEY_FILE = os.path.join(ROOT, "packaging", "RPM-GPG-KEY-quickview")
 # Lo que se publica, salvo los RPM, se hace y se firma en build/release/, no en
-# dist/: aquí solo se guarda el RPM (en build/rpm/, y su copia en dist/)
+# dist/: allí se guardan solo el RPM, el zip y el .tar.gz del código, lo
+# último de cada uno
 OUT = os.path.join(ROOT, "build", "release")
 # Las sumas de comprobación de lo publicado (firmadas, como cada archivo)
 SUMS = os.path.join(OUT, "SHA256SUMS")
@@ -481,10 +484,40 @@ def copr(version: str, srpm: str):
             say(f"   {chroot}: serves {version}")
 
 
-def clean_up():
-    """Once all is published, only the RPMs stay here (build/rpm/, and the
-    binary one's copy in dist/): the forges, Copr and Zenodo have the rest."""
-    say("== Deleting what was published from build/ (only the RPMs stay)")
+def kept(version: str, root: str = ROOT) -> list:
+    """What dist/ keeps besides the RPM, the newest of each kind: (file,
+    pattern of the older ones)."""
+    return [(os.path.join(root, "build", "release", f"quickview-{version}.zip"),
+             "quickview-*.zip"),
+            (os.path.join(root, "build", "zenodo",
+                          f"quickview-{version}-source.tar.gz"),
+             "quickview-*-source.tar.gz")]
+
+
+def keep_in_dist(version: str, root: str = ROOT):
+    """The zip and the source tarball copied to dist/, in place of their
+    older versions there (build-rpm.sh copies the RPM)."""
+    # Copias, no movimientos: clean_up() borra build/release/ y build/zenodo/.
+    dist = os.path.join(root, "dist")
+    os.makedirs(dist, exist_ok=True)
+    for made, pattern in kept(version, root):
+        if not os.path.isfile(made):
+            raise ReleaseError(f"there is no {os.path.relpath(made, root)}")
+        name = os.path.basename(made)
+        for old in glob.glob(os.path.join(dist, pattern)):
+            if os.path.basename(old) != name:
+                os.remove(old)
+        shutil.copy2(made, os.path.join(dist, name))
+        say(f"   kept {name} in dist/")
+
+
+def clean_up(version: str):
+    """Once all is published, dist/ keeps the binary RPM, the zip and the
+    source tarball (the RPMs stay in build/rpm/ too); the forges, Copr and
+    Zenodo have the rest."""
+    say("== Keeping the zip and the source tarball in dist/")
+    keep_in_dist(version)
+    say("== Deleting what was published from build/ (only the RPMs stay there)")
     for path in CLEANED:
         shutil.rmtree(path, ignore_errors=True)
 
@@ -544,7 +577,10 @@ def main() -> int:
                 how = "as a draft" if args.zenodo_draft else "and publish it"
                 say(f"\n== Would upload it to Zenodo, {how}:")
                 say("   tools/zenodo.py upload" + ("" if args.zenodo_draft else " --publish"))
-            say("\n== Would delete what was published from build/ (only the RPMs stay):")
+            say("\n== Would keep in dist/, in place of older ones:")
+            for made, _ in kept(version):
+                say("   " + os.path.relpath(made, ROOT))
+            say("\n== Would delete what was published from build/ (only the RPMs stay there):")
             say("   " + shlex.join(["rm", "-rf", *(os.path.relpath(d, ROOT) for d in CLEANED)]))
             say("\n== Would attach, on GitHub and on Codeberg:")
             for path in published(paths):
@@ -602,7 +638,7 @@ def main() -> int:
         if not args.no_zenodo:
             say("== Zenodo" + (" (a draft, not published)" if args.zenodo_draft else " (published)"))
             run([*zenodo, "upload", *([] if args.zenodo_draft else ["--publish"])])
-        clean_up()
+        clean_up(version)
         say(f"\nReleased {version}: GitHub ({url}), Codeberg "
             f"(https://codeberg.org/{CODEBERG_REPO}/releases/tag/v{version}) "
             f"and Copr ({COPR_PROJECT}).")

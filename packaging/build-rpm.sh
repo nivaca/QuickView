@@ -29,10 +29,11 @@
 # Needs rpm-build, plus what the spec builds with: python3-devel, rust,
 # systemd-rpm-macros and desktop-file-utils.
 #
-# The binary RPM is also copied into dist/, replacing the older ones there:
-# it is the only package kept in dist/. The Zip bundle of the same files as
-# the source tarball goes to build/release/quickview-VERSION.zip, where
-# packaging/release.py signs and publishes it (and deletes it afterwards).
+# The binary RPM is also copied into dist/, replacing the older ones there.
+# The Zip bundle of the same files as the source tarball goes to
+# build/release/quickview-VERSION.zip, where packaging/release.py signs and
+# publishes it, and then copies it to dist/ (with the source tarball) before
+# deleting build/release/: dist/ keeps the newest .rpm, .zip and .tar.gz.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
@@ -128,9 +129,8 @@ if [ "$SIGN" = 1 ]; then
     done
 fi
 
-# The newest RPM goes to dist/ too, in place of the older ones: it is all that
-# dist/ holds (it stays in build/rpm/ as well, where the release tools look
-# for it).
+# The newest RPM goes to dist/ too, in place of the older ones (it stays in
+# build/rpm/ as well, where the release tools look for it).
 mkdir -p "$DIR/dist"
 find "$DIR/dist" -maxdepth 1 -name 'quickview-*.rpm' ! -name '*.src.rpm' -delete
 for rpm in "${RPMS[@]}"; do
@@ -143,8 +143,8 @@ done
 # And a Zip bundle of the same files as the source tarball, under
 # quickview-VERSION/: unzipped, it is a checkout without git, for
 # ./install.sh on any distribution. File modes are kept, so the scripts
-# stay executable. It goes to build/release/, not dist/, replacing the
-# older bundles there.
+# stay executable. It goes to build/release/, replacing the older bundles
+# there; packaging/release.py copies it to dist/ once it is published.
 RELEASE="$DIR/build/release"
 mkdir -p "$RELEASE"
 find "$RELEASE" -maxdepth 1 -name 'quickview-*.zip' -delete
