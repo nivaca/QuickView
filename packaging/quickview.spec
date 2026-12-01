@@ -14,7 +14,7 @@
 %global debug_package %{nil}
 
 Name:           quickview
-Version:        1.0.4
+Version:        1.1.0
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -159,6 +159,25 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.1.0-1
+- tools/zenodo.py: the description of the deposit is now the whole
+  README of the tag, in HTML
+- Comments in PDFs
+- A deposit for Zenodo
+- packaging/release.py publishes the release on Codeberg through
+  Codeberg's API (packaging/codeberg.py, with tea's token or
+  $CODEBERG_TOKEN), no longer with tea, which timed out on the TLS
+  handshake and could not replace a file
+- Dolphin's menu entries in a submenu
+- tools/zenodo.py: the description of the deposit leaves out the line
+  that points to the README in other languages and the Screenshots
+  section, whose images Zenodo does not show
+- packaging/release.py now publishes each release on Zenodo
+  (tools/zenodo.py upload --publish), instead of leaving a draft;
+  --zenodo-draft still leaves one
+- Only the RPM is kept in dist/
+- The tests run at once
+
 * Tue Nov 24 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.0.4-1
 - No crash when the pointer moves over a web page
 - HTML previews show their page again, not a white panel
