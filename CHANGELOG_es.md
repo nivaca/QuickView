@@ -39,6 +39,11 @@ las entradas llevan fecha.
 
 ### Cambios
 
+- `packaging/release.py` publica la versión en Codeberg por la API de
+  Codeberg (`packaging/codeberg.py`, con el token de tea o
+  `$CODEBERG_TOKEN`), ya no con `tea`, que se quedaba esperando el saludo
+  TLS y no podía reemplazar un archivo. `packaging/codeberg.py` también se
+  puede llamar a mano (`exists`, `create`, `upload`).
 - **Las entradas del menú de Dolphin, en un submenú.** Quick Look y
   QuickView Settings están ahora en el submenú **Folder tools** del menú
   contextual de Dolphin, no en su primer nivel. El atajo de la barra

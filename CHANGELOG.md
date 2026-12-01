@@ -37,6 +37,11 @@ project has no version tags yet, so entries are dated.
 
 ### Changed
 
+- `packaging/release.py` publishes the release on Codeberg through
+  Codeberg's API (`packaging/codeberg.py`, with tea's token or
+  `$CODEBERG_TOKEN`), no longer with `tea`, which timed out on the TLS
+  handshake and could not replace a file. `packaging/codeberg.py` can also
+  be called by hand (`exists`, `create`, `upload`).
 - **Dolphin's menu entries in a submenu.** Quick Look and QuickView
   Settings now sit in the **Folder tools** submenu of Dolphin's
   right-click menu, not at its top level. The Space shortcut is not

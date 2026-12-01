@@ -17,8 +17,9 @@ y deteniéndose en lo primero que falle:
 
 1. Comprueba, sin cambiar nada: que está en main, limpio y al día con origin;
    que VERSION es nueva y mayor que la del spec; que hay algo bajo Unreleased;
-   que gh, tea y copr-cli tienen la sesión abierta; que rpmsign está; que la
-   clave de firma se puede usar; que las pruebas (tools/test.py, todas a la
+   que gh y copr-cli tienen la sesión abierta y que hay un token de Codeberg
+   (packaging/codeberg.py); que rpmsign está; que la clave de firma se puede
+   usar; que las pruebas (tools/test.py, todas a la
    vez) y el lint pasan.
 2. Sube la versión de packaging/quickview.spec (Version, Release 1, una
    entrada de %changelog hecha con los titulares de Unreleased) y cambia
@@ -36,7 +37,7 @@ y deteniéndose en lo primero que falle:
    Hasta aquí nada ha salido de esta máquina; si algo falla, el script dice
    cómo deshacer el commit y la etiqueta locales.
 4. Sube main y la etiqueta (origin sube a GitHub y a Codeberg); publica la
-   versión en GitHub y en Codeberg, cada una con los dos RPM, el zip
+   versión en GitHub y en Codeberg (por su API), cada una con los dos RPM, el zip
    (build/release/quickview-VERSION.zip), la firma de cada uno, SHA256SUMS y
    su firma, y la clave, y con notas hechas del registro de cambios, con las
    sumas de comprobación.
@@ -75,6 +76,7 @@ import textwrap
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "packaging"))
 import sign_release  # noqa: E402
+import codeberg as codeberg_api  # noqa: E402
 
 SPEC = os.path.join(ROOT, "packaging", "quickview.spec")
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
@@ -90,7 +92,6 @@ SUMS = os.path.join(OUT, "SHA256SUMS")
 CLEANED = [OUT, os.path.join(ROOT, "build", "zenodo")]
 GITHUB_REPO = "nivaca/QuickView"
 CODEBERG_REPO = "nivaca/QuickView"
-TEA_LOGIN = "codeberg"      # (the login of tea for codeberg.org)
 COPR_PROJECT = "nivaca/quickview"
 AUTHOR = "Nicolas Vaughan <nicolasvaughan@proton.me>"
 UNRELEASED = "## Unreleased"
@@ -292,7 +293,7 @@ def python_for_tests() -> str:
 
 def preflight(version: str, dry_run: bool) -> dict:
     say("== Checks")
-    for tool, hint in (("git", "git"), ("gh", "gh"), ("tea", "tea"),
+    for tool, hint in (("git", "git"), ("gh", "gh"),
                        ("rpmbuild", "rpm-build"),
                        ("rpmspec", "rpm-build"), ("rpmsign", "rpm-sign"),
                        ("rpmkeys", "rpm"), ("gpg", "gnupg2"),
@@ -328,9 +329,11 @@ def preflight(version: str, dry_run: bool) -> dict:
     if not lines:
         raise ReleaseError("no bullets under \"## Unreleased\"")
     run(["gh", "auth", "status"], capture=True)
-    logins = run(["tea", "login", "list", "--output", "simple"], capture=True)
-    if not any(line.split()[:1] == [TEA_LOGIN] for line in logins.splitlines()):
-        raise ReleaseError(f"tea has no login \"{TEA_LOGIN}\" (tea login add)")
+    # Codeberg va por su API, no por tea: basta con que haya un token.
+    try:
+        codeberg_api.token()
+    except codeberg_api.CodebergError as e:
+        raise ReleaseError(f"Codeberg: {e}") from None
     owner = COPR_PROJECT.split("/")[0]
     if run(["copr-cli", "whoami"], capture=True) != owner:
         raise ReleaseError(f"copr-cli is not logged in as {owner}")
@@ -445,21 +448,21 @@ def verify_download(version: str, files: dict):
 
 def codeberg(version: str, notes: str, paths: list):
     """The release on Codeberg, as on GitHub: the same title, notes and
-    files.  (tea runs outside the repository, which it would otherwise
-    read its remote from.)"""
-    args = ["tea", "releases", "create", "--login", TEA_LOGIN,
-            "--repo", CODEBERG_REPO, "--tag", f"v{version}",
-            "--title", f"QuickView {version}", "--note-file", notes]
-    for path in paths:
-        args += ["--asset", os.path.abspath(path)]
-    with tempfile.TemporaryDirectory() as away:
-        result = subprocess.run(args, cwd=away, capture_output=True,
-                                text=True)
-    if result.returncode != 0:
-        detail = (result.stderr or result.stdout or "").strip()
-        raise ReleaseError("the Codeberg release failed (the GitHub one is "
-                           "out; make it by hand with tea releases create)"
-                           + (f":\n{detail[-1500:]}" if detail else ""))
+    files, through Codeberg's API (packaging/codeberg.py), not tea."""
+    from pathlib import Path
+
+    with open(notes, encoding="utf-8") as fh:
+        text = fh.read()
+    try:
+        # Si la versión ya existe, create solo sube (o reemplaza) los archivos.
+        codeberg_api.create(CODEBERG_REPO, f"v{version}",
+                            f"QuickView {version}", text,
+                            [Path(path) for path in paths])
+    except (codeberg_api.CodebergError, OSError) as e:
+        raise ReleaseError(
+            "the Codeberg release failed (the GitHub one is out; finish it "
+            f"with packaging/codeberg.py create v{version} ...):\n{e}"
+        ) from None
     say(f"   https://codeberg.org/{CODEBERG_REPO}/releases/tag/v{version}")
 
 

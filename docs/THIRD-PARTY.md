@@ -63,7 +63,6 @@ Used to build, test and release
 | [GnuPG](https://gnupg.org/) | signing the RPMs | GPL-3.0-or-later |
 | [Ruff](https://docs.astral.sh/ruff/) | the lint check in continuous integration | MIT |
 | [GitHub CLI](https://cli.github.com/) (`gh`) | publishing releases on GitHub | MIT |
-| [tea](https://gitea.com/gitea/tea) | publishing releases on Codeberg | MIT |
 | [copr-cli](https://github.com/fedora-copr/copr) | building the packages on Fedora Copr | GPL-2.0-or-later |
 
 The tests use only Python's `unittest`, and the screenshots in

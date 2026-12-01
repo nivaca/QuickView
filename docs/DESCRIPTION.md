@@ -197,7 +197,10 @@ key published with the files; after publishing, the script checks them
 again on the files it downloads from GitHub.  A file changed after
 signing, or a published key that is not the one that signed, stops the
 release.  The tests sign with a key made for them, in a folder of their
-own, never with mine.
+own, never with mine.  Later the release went to Codeberg through
+Codeberg's own API instead of `tea`, its command-line client, which
+sometimes waited for ever on the TLS handshake and could not replace a
+file already attached.
 
 10. Two faults in the HTML view
 -------------------------------
@@ -246,7 +249,7 @@ comments of every kind rendered with the flag and without it.
 Testing
 -------
 
-There are 538 automatic tests, in 34 files, which run without a display
+There are 544 automatic tests, in 35 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some thirteen seconds.  They cover the routing of each kind of file, the
@@ -263,5 +266,5 @@ offscreen.  The diagnosis of the lost Dolphin shortcut was made by reading
 Dolphin's source, and the watch was tried against a running Dolphin
 without closing it.  The HTML view was checked with screenshots of the
 real screen, since a picture drawn by Qt can show a page that the
-screen does not.  The repository has 107 files and around 25,000 lines,
+screen does not.  The repository has 109 files and around 25,000 lines,
 of which about 8,000 are tests.
