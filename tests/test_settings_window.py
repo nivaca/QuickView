@@ -331,5 +331,21 @@ class DolphinSpace(TempConfig):
         self.assertFalse(settings_dialog.SettingsDialog(self.path).dolphin_space.isChecked())
 
 
+class PdfComments(TempConfig):
+    def setUp(self):
+        super().setUp()
+        os.environ.pop("QUICKVIEW_PDF_ANNOTATIONS", None)
+
+    def test_on_by_default_and_off_is_saved(self):
+        dialog = settings_dialog.SettingsDialog(self.path)
+        self.assertTrue(dialog.pdf_annotations.isChecked())
+        dialog.pdf_annotations.setChecked(False)
+        self.assertTrue(dialog.apply())
+        self.assertIn("pdf_annotations = false", self.read())
+        # Al reabrir, la casilla recuerda lo guardado.
+        again = settings_dialog.SettingsDialog(self.path)
+        self.assertFalse(again.pdf_annotations.isChecked())
+
+
 if __name__ == "__main__":
     unittest.main()

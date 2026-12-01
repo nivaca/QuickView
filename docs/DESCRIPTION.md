@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in nine stages.
+explain how it was made, in eleven stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -221,15 +221,37 @@ shadow, a `QGraphicsDropShadowEffect`, showed white: the effect composes
 an image of the panel in which the Qt Quick drawing of the page is
 missing.  The shadow is now switched off while an HTML page shows.
 
+11. Comments in PDFs
+--------------------
+
+A PDF with comments came out of the preview without them.  The comments
+that a PDF reader adds (a highlight, a rectangle, a note, a text box) are
+not part of the page: they are kept apart from it, as annotations, each
+with its own drawing, until somebody flattens them into the page.  QtPdf
+draws the annotations only when it is asked to, with a flag, and QuickView
+never asked; so the page was right and the comments were missing.  The
+flag is now set by default, and a setting, `pdf_annotations` (**Show
+comments** in the settings window), can leave them out again.  The jailed
+worker gets the setting with each job, and the pages with comments are
+cached under another key than those without, so that changing the setting
+never shows a page of the other kind.  A note shows only as its icon: its
+text is in a popup, and to open it would mean reading the annotations and
+drawing them myself.
+
+To test it I wrote by hand a PDF of one empty page whose only mark is a red
+square kept as an annotation: with the flag the middle of the page is red,
+without it white.  I also compared, page by page, a set of PDFs with
+comments of every kind rendered with the flag and without it.
+
 Testing
 -------
 
-There are 506 automatic tests, in 34 files, which run without a display
+There are 538 automatic tests, in 34 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some thirteen seconds.  They cover the routing of each kind of file, the
 decoders, the jail and the checks of what comes out of it, the cache, the
-settings, the text selection, the zoom, the index sheet, the Dolphin
+settings, the comments of PDFs, the text selection, the zoom, the index sheet, the Dolphin
 shortcut and its watch (with stand-ins, so that no test sends anything on
 the real session bus), the package, the release script and the signing
 of a release (with a key made in the test).  The tests of
@@ -241,5 +263,5 @@ offscreen.  The diagnosis of the lost Dolphin shortcut was made by reading
 Dolphin's source, and the watch was tried against a running Dolphin
 without closing it.  The HTML view was checked with screenshots of the
 real screen, since a picture drawn by Qt can show a page that the
-screen does not.  The repository has 102 files and around 23,000 lines,
-of which about 7,400 are tests.
+screen does not.  The repository has 107 files and around 25,000 lines,
+of which about 8,000 are tests.

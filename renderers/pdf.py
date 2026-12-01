@@ -337,7 +337,7 @@ def _layer_from_qtpdf(doc, page: int, w_px: int, h_px: int) -> dict:
 
 
 def render_pdf(source, page_w: int, max_pages: int, start: int = 0,
-               scale: float = 1.0):
+               scale: float = 1.0, annotations: bool = True):
     """Yield (page_count, png_bytes) for pages start..max_pages-1.
 
     Every yielded page carries the document's real page count in a
@@ -351,17 +351,27 @@ def render_pdf(source, page_w: int, max_pages: int, start: int = 0,
     geometry — the one search and the outline are measured in — but is
     rendered with scale times the pixels, so a 1.5x screen shows it sharp
     instead of stretching it. See _scaled_px.
+
+    annotations draws the comments that are not flattened into the page
+    (highlights, notes, ink, stamps, text boxes) as the PDF stores them.
     """
     from PySide6.QtCore import QSize, Qt
     from PySide6.QtGui import QImage, QPainter
+    from PySide6.QtPdf import QPdfDocumentRenderOptions
 
     doc = _open_pdf(source)
+    # Sin esta bandera Qt pinta solo el contenido de la página: los
+    # comentarios sin aplanar no aparecen.
+    options = QPdfDocumentRenderOptions()
+    if annotations:
+        options.setRenderFlags(
+            QPdfDocumentRenderOptions.RenderFlag.Annotations)
     total = doc.pageCount()
     count = min(total, max_pages)
     for i in range(max(start, 0), count):
         w, h = _page_px(doc, i, page_w)
         sw, sh, used = _scaled_px(w, h, scale)
-        rendered = doc.render(i, QSize(sw, sh))
+        rendered = doc.render(i, QSize(sw, sh), options)
         if rendered.isNull():
             raise RuntimeError(f"render failed on page {i}")
         # Qt renders onto transparency: a PDF paints its glyphs but almost

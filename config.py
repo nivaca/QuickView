@@ -50,6 +50,8 @@ _SETTINGS = {
     "text_limit_kb": ("preview", int, 1024, "QUICKVIEW_TEXT_LIMIT_KB",
                       1, 1024 * 64),
     "pdf_max_pages": ("preview", int, 50, "QUICKVIEW_PDF_MAX_PAGES", 1, 2000),
+    "pdf_annotations": ("preview", bool, True, "QUICKVIEW_PDF_ANNOTATIONS",
+                        None, None),
     "office_engine": ("preview", str, "libreoffice", "QUICKVIEW_OFFICE_ENGINE",
                       None, None),
     "log_level": ("logging", str, "info", "QUICKVIEW_LOG_LEVEL", None, None),
@@ -93,6 +95,10 @@ text_limit_kb = 1024
 
 # How many pages of a PDF or office document to render at most.
 pdf_max_pages = 50
+
+# Show a PDF's comments (highlights, notes, drawings, stamps, text boxes)
+# that are not flattened into the page. Notes show as their icon.
+pdf_annotations = true
 
 # How office documents are laid out: Word (docx, odt), slide decks (pptx,
 # ppsx, odp), and the legacy doc, xls, ppt and rtf.

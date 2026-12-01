@@ -290,6 +290,14 @@ class SettingsDialog(QDialog):
         form = QFormLayout(page)
         form.addRow("Read text files up to:", self._spin("text_limit_kb", " KiB"))
         form.addRow("Render at most:", self._spin("pdf_max_pages", " pages"))
+        # Los comentarios que no están aplanados en la página.
+        self.pdf_annotations = QCheckBox("Show comments")
+        self.pdf_annotations.setToolTip(
+            "Highlights, notes, drawings, stamps and text boxes kept apart "
+            "from the page. Notes show as their icon.")
+        self._bind("pdf_annotations", self.pdf_annotations.isChecked,
+                   self.pdf_annotations.setChecked)
+        form.addRow("PDF:", self.pdf_annotations)
         form.addRow("Office documents:",
                     self._combo("office_engine", OFFICE_ENGINES))
         note = QLabel("LibreOffice: " + libreoffice_found())

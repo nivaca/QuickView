@@ -145,7 +145,7 @@ def op_pdf(job, src, fd, out):
     first = True
     for count, png in renderers.render_pdf(
         src, job["page_w"], job["max_pages"], job.get("start", 0),
-        job.get("scale", 1.0),
+        job.get("scale", 1.0), bool(job.get("annotations", True)),
     ):
         if first:
             out.header(count)

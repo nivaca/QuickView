@@ -126,8 +126,17 @@ class DocumentViewMixin:
         return max(int(avail.width() * 0.55) - 44, 400), self.page_scale()
 
     @staticmethod
+    def pdf_extra() -> dict:
+        """What a PDF job carries beyond the geometry: whether to draw the
+        comments not flattened into the page."""
+        return {"annotations": bool(SETTINGS["pdf_annotations"])}
+
+    @staticmethod
     def pdf_page_key(path: str, st, page_w: int, scale: float):
-        return lambda i: cache_key(path, st, page_w, 0, f"pdf{i}@{scale:g}")
+        # The pages with comments are cached apart from those without, so
+        # that changing the setting never shows the other kind.
+        tag = "pdfa" if SETTINGS["pdf_annotations"] else "pdf"
+        return lambda i: cache_key(path, st, page_w, 0, f"{tag}{i}@{scale:g}")
 
     def show_pdf(self, path: str):
         page_w, scale = self.page_geometry()
@@ -163,11 +172,12 @@ class DocumentViewMixin:
                 pass
         if total > 0:
             log.debug("disk cache hit (pdf): %s", path)
-            self._pdf_show_cached(path, page_key, page_w, total, img0)
+            self._pdf_show_cached(path, page_key, page_w, total, img0,
+                                  extra=self.pdf_extra())
         else:
             if png0 is not None:
                 cache_remove(page_key(0))
-            self._pdf_render(path, page_key, page_w)
+            self._pdf_render(path, page_key, page_w, extra=self.pdf_extra())
 
     @staticmethod
     def pages_cached(page_key) -> bool:
@@ -225,7 +235,7 @@ class DocumentViewMixin:
         if self.pages_cached(page_key):
             return None
         job = {"op": "pdf", "page_w": page_w, "max_pages": PREFETCH_PAGES,
-               "start": 0, "scale": scale}
+               "start": 0, "scale": scale, **self.pdf_extra()}
         return lambda done: self._warm_pages(
             path, job, page_key, lambda _ok, _pages: done())
 

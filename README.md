@@ -124,7 +124,7 @@ jail like any preview; other files show their type's icon.
 | Photoshop (PSD, PSB) | The flattened composite, scaled to fit — no layer is parsed |
 | Krita / OpenRaster (KRA, ORA) | The flattened composite stored in the file |
 | Animated GIFs       | Played inline                              |
-| PDFs                | Scrollable multi-page view, Ctrl+F, bookmarks sidebar |
+| PDFs                | Scrollable multi-page view, Ctrl+F, bookmarks sidebar, comments (highlights, notes, drawings) |
 | Illustrator (AI)    | Rendered as the PDF it is, in the same page view |
 | EPUB books          | Laid out as pages, Ctrl+F, chapter sidebar with page numbers |
 | HTML                | Rendered page (JS off, network blocked) — titlebar button flips to source view |
@@ -564,6 +564,7 @@ the daemon starts.
 | `[preview] book_theme` | `paper` | Page colours for EPUB books and rendered Markdown: `paper`, `sepia`, `dark`, `gruvbox-dark`, `gruvbox-light` |
 | `[preview] text_limit_kb` | `1024` | How much of a text file to read before truncating |
 | `[preview] pdf_max_pages` | `50` | Pages rendered from a PDF or office document |
+| `[preview] pdf_annotations` | `true` | Show a PDF's comments that are not flattened into the page (highlights, notes, drawings, stamps, text boxes); notes show as their icon |
 | `[preview] office_engine` | `libreoffice` | How office documents are laid out: `libreoffice` (exact, ~1-2 s on first open, when installed) or `builtin` (instant, approximate — decks show their thumbnail, and doc/xls/ppt/rtf the metadata card) |
 | `[fonts] code_font` | `monospace` | Font family for source files and plain text; `monospace` is the desktop's fixed-width font |
 | `[fonts] code_font_size` | `12` | Its size, in pixels |

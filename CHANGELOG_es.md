@@ -19,6 +19,14 @@ las entradas llevan fecha.
 
 ### Nuevo
 
+- **Los comentarios de los PDF.** Los comentarios de un PDF que no están
+  aplanados en la página aparecen ahora en la vista previa, tal como el PDF
+  los guarda: resaltados, subrayados y tachados, rectángulos y dibujos,
+  sellos, cuadros de texto y notas (estas, como su icono; el texto de la
+  ventana emergente de una nota no se muestra). Un ajuste nuevo los quita:
+  `[preview] pdf_annotations = false`, o **Show comments** en Settings →
+  Previews. Las páginas con comentarios y sin ellos se guardan aparte en la
+  caché, de modo que al cambiar el ajuste el PDF se dibuja de nuevo.
 - **Un depósito para Zenodo.** `tools/zenodo.py` prepara el depósito de una
   versión en Zenodo. `collect` deja en `build/zenodo/` el árbol de la
   etiqueta como `quickview-VERSIÓN-source.tar.gz`, con su firma, un

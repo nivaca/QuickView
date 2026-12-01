@@ -18,6 +18,13 @@ project has no version tags yet, so entries are dated.
 
 ### Added
 
+- **Comments in PDFs.** A PDF's comments that are not flattened into the
+  page now show in the preview, as the PDF stores them: highlights,
+  underlines and strike-outs, rectangles and drawings, stamps, text boxes,
+  and notes (as their icon; the text of a note's popup is not shown). A new
+  setting turns them off: `[preview] pdf_annotations = false`, or **Show
+  comments** in Settings → Previews. Pages with and without comments are
+  cached apart, so changing the setting re-renders the PDF.
 - **A deposit for Zenodo.** `tools/zenodo.py` prepares the deposit of a
   release for Zenodo. `collect` puts in `build/zenodo/` the tree of the tag
   as `quickview-VERSION-source.tar.gz`, with its signature, a signed
