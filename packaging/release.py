@@ -8,7 +8,7 @@
 # option) any later version. This program is distributed WITHOUT ANY
 # WARRANTY; see the LICENSE file, or <https://www.gnu.org/licenses/>.
 
-"""Publica una versión de QuickView, del registro de cambios a Copr, de una vez.
+"""Publica una versión de QuickView, del registro de cambios a Copr y GitHub, de una vez.
 
     packaging/release.py VERSION [--no-zenodo | --zenodo-draft] [--dry-run]
 
@@ -17,10 +17,9 @@ y deteniéndose en lo primero que falle:
 
 1. Comprueba, sin cambiar nada: que está en main, limpio y al día con origin;
    que VERSION es nueva y mayor que la del spec; que hay algo bajo Unreleased;
-   que gh y copr-cli tienen la sesión abierta y que hay un token de Codeberg
-   (packaging/codeberg.py); que rpmsign está; que la clave de firma se puede
-   usar; que las pruebas (tools/test.py, todas a la
-   vez) y el lint pasan.
+   que gh y copr-cli tienen la sesión abierta; que rpmsign está; que la clave
+   de firma se puede usar; que las pruebas (tools/test.py, todas a la vez) y
+   el lint pasan.
 2. Sube la versión de packaging/quickview.spec (Version, Release 1, una
    entrada de %changelog hecha con los titulares de Unreleased) y cambia
    "Unreleased" por "VERSION — fecha"; hace el commit "Release VERSION" y pone
@@ -34,18 +33,17 @@ y deteniéndose en lo primero que falle:
    clave pública. Por último reúne el depósito para Zenodo en build/zenodo/
    (tools/zenodo.py collect: el árbol de la etiqueta, firmado, con SHA256SUMS
    y la clave pública, cada firma comprobada).
-   Hasta aquí nada ha salido de esta máquina; si algo falla, el script dice
-   cómo deshacer el commit y la etiqueta locales.
-4. Sube main y la etiqueta (origin sube a GitHub y a Codeberg); publica la
-   versión en GitHub y en Codeberg (por su API), cada una con los dos RPM, el zip
-   (build/release/quickview-VERSION.zip), la firma de cada uno, SHA256SUMS y
-   su firma, y la clave, y con notas hechas del registro de cambios, con las
-   sumas de comprobación.
-5. Vuelve a descargar la versión y comprueba sus sumas, las firmas de los RPM
+4. Construye el RPM fuente en Copr, espera y comprueba que el repositorio de
+   cada chroot sirve la versión nueva. Va antes que todo lo demás: hasta
+   aquí nada ha llegado a GitHub, y si algo falla el script dice cómo
+   deshacer el commit y la etiqueta locales.
+5. Sube main y la etiqueta a origin (GitHub); publica allí la versión, con
+   los dos RPM, el zip (build/release/quickview-VERSION.zip), la firma de
+   cada uno, SHA256SUMS y su firma, y la clave, y con notas hechas del
+   registro de cambios, con las sumas de comprobación.
+6. Vuelve a descargar la versión y comprueba sus sumas, las firmas de los RPM
    contra su propio archivo de clave, como lo haría el dnf de un usuario, y la
    firma separada de cada archivo contra la misma clave, como lo haría gpg.
-6. Construye el RPM fuente en Copr, espera y comprueba que el repositorio de
-   cada chroot sirve la versión nueva.
 7. Salvo con --no-zenodo, sube build/zenodo/ a Zenodo y lo publica, con un DOI
    nuevo (el token de $ZENODO_TOKEN o del llavero); con --zenodo-draft queda
    como borrador, para publicarlo a mano.
@@ -53,11 +51,11 @@ y deteniéndose en lo primero que falle:
    (quickview-VERSIÓN-source.tar.gz), en lugar de los de versiones
    anteriores: dist/ guarda solo eso y el RPM binario, lo último de cada
    clase. Luego borra build/release/ y build/zenodo/ (los RPM se quedan
-   también en build/rpm/); las forjas, Copr y Zenodo tienen el resto.
+   también en build/rpm/); GitHub, Copr y Zenodo tienen el resto.
 
 --dry-run hace el paso 1 y escribe lo que escribiría el paso 2, las órdenes
-de la etiqueta firmada, de la construcción y de la firma, los archivos que
-adjuntaría, las notas y los pasos de Zenodo.
+de la etiqueta firmada, de la construcción, de la firma y de Copr, la subida,
+los archivos que adjuntaría en GitHub, las notas y los pasos de Zenodo.
 """
 
 import argparse
@@ -76,7 +74,6 @@ import textwrap
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "packaging"))
 import sign_release  # noqa: E402
-import codeberg as codeberg_api  # noqa: E402
 
 SPEC = os.path.join(ROOT, "packaging", "quickview.spec")
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
@@ -91,7 +88,6 @@ SUMS = os.path.join(OUT, "SHA256SUMS")
 # Lo que se borra al final, cuando ya está publicado
 CLEANED = [OUT, os.path.join(ROOT, "build", "zenodo")]
 GITHUB_REPO = "nivaca/QuickView"
-CODEBERG_REPO = "nivaca/QuickView"
 COPR_PROJECT = "nivaca/quickview"
 AUTHOR = "Nicolas Vaughan <nicolasvaughan@proton.me>"
 UNRELEASED = "## Unreleased"
@@ -329,11 +325,6 @@ def preflight(version: str, dry_run: bool) -> dict:
     if not lines:
         raise ReleaseError("no bullets under \"## Unreleased\"")
     run(["gh", "auth", "status"], capture=True)
-    # Codeberg va por su API, no por tea: basta con que haya un token.
-    try:
-        codeberg_api.token()
-    except codeberg_api.CodebergError as e:
-        raise ReleaseError(f"Codeberg: {e}") from None
     owner = COPR_PROJECT.split("/")[0]
     if run(["copr-cli", "whoami"], capture=True) != owner:
         raise ReleaseError(f"copr-cli is not logged in as {owner}")
@@ -446,26 +437,6 @@ def verify_download(version: str, files: dict):
         say("   every .asc verifies with RPM-GPG-KEY-quickview")
 
 
-def codeberg(version: str, notes: str, paths: list):
-    """The release on Codeberg, as on GitHub: the same title, notes and
-    files, through Codeberg's API (packaging/codeberg.py), not tea."""
-    from pathlib import Path
-
-    with open(notes, encoding="utf-8") as fh:
-        text = fh.read()
-    try:
-        # Si la versión ya existe, create solo sube (o reemplaza) los archivos.
-        codeberg_api.create(CODEBERG_REPO, f"v{version}",
-                            f"QuickView {version}", text,
-                            [Path(path) for path in paths])
-    except (codeberg_api.CodebergError, OSError) as e:
-        raise ReleaseError(
-            "the Codeberg release failed (the GitHub one is out; finish it "
-            f"with packaging/codeberg.py create v{version} ...):\n{e}"
-        ) from None
-    say(f"   https://codeberg.org/{CODEBERG_REPO}/releases/tag/v{version}")
-
-
 def copr(version: str, srpm: str):
     say(f"== Building on Copr ({COPR_PROJECT})")
     run(["copr-cli", "build", COPR_PROJECT, srpm])
@@ -516,7 +487,7 @@ def keep_in_dist(version: str, root: str = ROOT):
 
 def clean_up(version: str):
     """Once all is published, dist/ keeps the binary RPM, the zip and the
-    source tarball (the RPMs stay in build/rpm/ too); the forges, Copr and
+    source tarball (the RPMs stay in build/rpm/ too); GitHub, Copr and
     Zenodo have the rest."""
     say("== Keeping the zip and the source tarball in dist/")
     keep_in_dist(version)
@@ -528,7 +499,7 @@ def clean_up(version: str):
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Release QuickView: changelog, signed tag, signed RPMs "
-                    "and files, GitHub and Codeberg releases and Copr build.")
+                    "and files, Copr build and GitHub release.")
     parser.add_argument("version", help="the new version, e.g. 0.1.3")
     parser.add_argument("--no-zenodo", action="store_true",
                         help="don't upload the deposit to Zenodo (by default it is uploaded and "
@@ -576,23 +547,33 @@ def main() -> int:
             say("\n== Would collect the deposit for Zenodo:")
             say("   " + shlex.join(["tools/zenodo.py", "collect", "--tag",
                                     f"v{version}"]))
-            if not args.no_zenodo:
-                how = "as a draft" if args.zenodo_draft else "and publish it"
-                say(f"\n== Would upload it to Zenodo, {how}:")
-                say("   tools/zenodo.py upload" + ("" if args.zenodo_draft else " --publish"))
-            say("\n== Would keep in dist/, in place of older ones:")
-            for made, _ in kept(version):
-                say("   " + os.path.relpath(made, ROOT))
-            say("\n== Would delete what was published from build/ (only the RPMs stay there):")
-            say("   " + shlex.join(["rm", "-rf", *(os.path.relpath(d, ROOT) for d in CLEANED)]))
-            say("\n== Would attach, on GitHub and on Codeberg:")
+            # Copr va primero: si falla, nada llega a GitHub
+            srpm = next(p for p in paths if p.endswith(".src.rpm"))
+            say(f"\n== Would build on Copr ({COPR_PROJECT}), wait, and check "
+                "that every chroot serves it:")
+            say("   " + shlex.join(["copr-cli", "build", COPR_PROJECT,
+                                    os.path.relpath(srpm, ROOT)]))
+            say("\n== Would push main and the tag to GitHub:")
+            say("   git push origin main")
+            say(f"   git push origin v{version}")
+            say(f"\n== Would make the release on GitHub ({GITHUB_REPO}), with:")
             for path in published(paths):
                 say("   " + os.path.relpath(path, ROOT))
             say("\n== Would publish these notes (checksums made up):\n")
             fake = {os.path.basename(p): "0" * 64 for p in paths}
             say(release_notes(version, info["current"], info["section"],
                               fake, info["fpr"]))
-            say("Dry run: nothing was changed.")
+            say("== Would download the release again and check it as a user would")
+            if not args.no_zenodo:
+                how = "as a draft" if args.zenodo_draft else "and publish it"
+                say(f"\n== Would upload the deposit to Zenodo, {how}:")
+                say("   tools/zenodo.py upload" + ("" if args.zenodo_draft else " --publish"))
+            say("\n== Would keep in dist/, in place of older ones:")
+            for made, _ in kept(version):
+                say("   " + os.path.relpath(made, ROOT))
+            say("\n== Would delete what was published from build/ (only the RPMs stay there):")
+            say("   " + shlex.join(["rm", "-rf", *(os.path.relpath(d, ROOT) for d in CLEANED)]))
+            say("\nDry run: nothing was changed.")
             return 0
 
         say("== Version bump, commit and tag (local)")
@@ -612,9 +593,12 @@ def main() -> int:
             built = build(info["fpr"], version)
             sign(info["fpr"], built["paths"])
             run([*zenodo, "collect", "--tag", f"v{version}"])
+            # Copr primero: si su construcción falla, nada llega a GitHub
+            srpm = next(p for p in built["paths"] if p.endswith(".src.rpm"))
+            copr(version, srpm)
         except ReleaseError:
-            say("\nNothing was published. To undo the local release commit "
-                "and tag (if it was made):\n"
+            say("\nNothing was pushed to GitHub. To undo the local release "
+                "commit and tag (if it was made):\n"
                 f"  git tag -d v{version}; git reset --hard HEAD~1")
             raise
 
@@ -632,19 +616,14 @@ def main() -> int:
                        "--notes-file", notes, *published(built["paths"])],
                       capture=True)
             say(f"   {url}")
-            codeberg(version, notes, published(built["paths"]))
         finally:
             os.unlink(notes)
         verify_download(version, built["files"])
-        srpm = next(p for p in built["paths"] if p.endswith(".src.rpm"))
-        copr(version, srpm)
         if not args.no_zenodo:
             say("== Zenodo" + (" (a draft, not published)" if args.zenodo_draft else " (published)"))
             run([*zenodo, "upload", *([] if args.zenodo_draft else ["--publish"])])
         clean_up(version)
-        say(f"\nReleased {version}: GitHub ({url}), Codeberg "
-            f"(https://codeberg.org/{CODEBERG_REPO}/releases/tag/v{version}) "
-            f"and Copr ({COPR_PROJECT}).")
+        say(f"\nReleased {version}: Copr ({COPR_PROJECT}) and GitHub ({url}).")
         return 0
     except ReleaseError as exc:
         say(f"\nrelease: {exc}")

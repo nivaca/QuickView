@@ -231,7 +231,7 @@ class Signing(unittest.TestCase):
         self.assertIn(release.SUMS, files)
         self.assertIn(release.SUMS + ".asc", files)
         self.assertEqual(files[-1], release.KEY_FILE)
-        # GitHub y Codeberg guardan los archivos por su nombre: ninguno
+        # GitHub guarda los archivos por su nombre: ninguno
         # puede repetirse.
         names = [os.path.basename(f) for f in files]
         self.assertEqual(len(names), len(set(names)))

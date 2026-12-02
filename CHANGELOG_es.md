@@ -8,6 +8,13 @@ las entradas llevan fecha.
 
 ## Sin publicar
 
+### Cambios
+
+- Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
+  no se mantiene al día.
+
+## 1.1.0 — 2026-12-01
+
 - `tools/zenodo.py`: la descripción del depósito es ahora el README entero
   de la etiqueta, en HTML. El borrador recibe además el colaborador (el
   director del proyecto), los idiomas, el copyright, el repositorio en

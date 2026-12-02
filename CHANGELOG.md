@@ -5,6 +5,13 @@ project has no version tags yet, so entries are dated.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Unreleased
+
+### Changed
+
+- Releases are published on GitHub only; the Codeberg repository is no
+  longer kept up to date.
+
 ## 1.1.0 — 2026-12-01
 
 - `tools/zenodo.py`: the description of the deposit is now the whole
