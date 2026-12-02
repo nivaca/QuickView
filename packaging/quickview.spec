@@ -14,7 +14,7 @@
 %global debug_package %{nil}
 
 Name:           quickview
-Version:        1.1.0
+Version:        1.1.1
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -159,6 +159,13 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.1.1-1
+- Releases are published on GitHub only; the Codeberg repository is no
+  longer kept up to date, and packaging/release.py has no Codeberg steps
+- packaging/release.py builds the source RPM on Copr before pushing
+  anything: main and the tag reach GitHub, and the release is made
+  there, only after Copr has built it and serves the new version
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.1.0-1
 - tools/zenodo.py: the description of the deposit is now the whole
   README of the tag, in HTML
