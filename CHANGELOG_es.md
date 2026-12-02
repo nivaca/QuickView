@@ -1,8 +1,8 @@
 # Registro de cambios
 
 Los cambios notables de QuickView. El formato sigue [Keep a
-Changelog][kac]; el proyecto todavía no tiene etiquetas de versión, así que
-las entradas llevan fecha.
+Changelog][kac]; cada versión tiene una etiqueta firmada (vX.Y.Z), y las
+primeras entradas, de antes de las etiquetas, llevan fecha.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 

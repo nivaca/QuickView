@@ -1,7 +1,8 @@
 # Changelog
 
-Notable changes to QuickView. Format follows [Keep a Changelog][kac]; the
-project has no version tags yet, so entries are dated.
+Notable changes to QuickView. Format follows [Keep a Changelog][kac]; each
+version has a signed tag (vX.Y.Z), and the first entries, before there were
+tags, are dated.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
