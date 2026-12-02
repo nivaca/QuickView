@@ -10,7 +10,10 @@ project has no version tags yet, so entries are dated.
 ### Changed
 
 - Releases are published on GitHub only; the Codeberg repository is no
-  longer kept up to date.
+  longer kept up to date, and `packaging/release.py` has no Codeberg steps.
+- `packaging/release.py` builds the source RPM on Copr before pushing
+  anything: main and the tag reach GitHub, and the release is made there,
+  only after Copr has built it and serves the new version.
 
 ## 1.1.0 — 2026-12-01
 

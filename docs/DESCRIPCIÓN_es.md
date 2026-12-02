@@ -1,4 +1,4 @@
-# QuickView 1.0.4: descripción
+# QuickView 1.1.1: descripción
 
 ## Análisis
 

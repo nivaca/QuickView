@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in eleven stages.
+explain how it was made, in twelve stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -245,6 +245,19 @@ To test it I wrote by hand a PDF of one empty page whose only mark is a red
 square kept as an annotation: with the flag the middle of the page is red,
 without it white.  I also compared, page by page, a set of PDFs with
 comments of every kind rendered with the flag and without it.
+
+12. GitHub only, and Copr first
+-------------------------------
+
+Until 1.1.0 a release went out to GitHub and to Codeberg, and Copr built
+the package last, after the tag and both releases were already public.
+Now the releases are on GitHub only: the repository on Codeberg is no
+longer kept up to date, and the release script lost its Codeberg steps.
+The order changed too.  The script builds the source RPM on Copr first,
+waits, and checks that the repository of every chroot serves the new
+version; only then does it push the tag and make the release on GitHub.
+If the build fails, nothing has left the machine but the RPM sent to
+Copr, and the script says how to undo the local commit and tag.
 
 Testing
 -------

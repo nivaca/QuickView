@@ -11,7 +11,11 @@ las entradas llevan fecha.
 ### Cambios
 
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya
-  no se mantiene al día.
+  no se mantiene al día, y `packaging/release.py` ya no tiene pasos para
+  Codeberg.
+- `packaging/release.py` construye el RPM fuente en Copr antes de subir
+  nada: main y la etiqueta llegan a GitHub, y la versión se hace allí, solo
+  después de que Copr lo haya construido y sirva la versión nueva.
 
 ## 1.1.0 — 2026-12-01
 
