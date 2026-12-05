@@ -14,7 +14,7 @@
 %global debug_package %{nil}
 
 Name:           quickview
-Version:        1.1.1
+Version:        1.2.0
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -159,6 +159,10 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Fri Dec 04 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.0-1
+- Comments in text documents
+- One setting for the comments
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.1.1-1
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date, and packaging/release.py has no Codeberg steps
