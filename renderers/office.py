@@ -182,7 +182,8 @@ def _office_text(zf, names, limit: int) -> str:
 
 
 def office_pages(fd: int, name: str, page_w: int, max_pages: int, start: int = 0,
-                 engine: str = "libreoffice", scale: float = 1.0):
+                 engine: str = "libreoffice", scale: float = 1.0,
+                 comments: bool = False):
     """Yield (page_count, png_bytes) for an office document, as page images.
 
     A document or slide deck goes to LibreOffice when the system has one —
@@ -204,6 +205,9 @@ def office_pages(fd: int, name: str, page_w: int, max_pages: int, start: int = 0
     engine "builtin" skips LibreOffice even where it is installed: the
     office_engine setting, for people who would rather have the preview now
     than have it exact.
+
+    comments asks LibreOffice for a text document's comments, printed in the
+    margin; the built-in layout has none to show.
     """
     import sys
 
@@ -211,7 +215,7 @@ def office_pages(fd: int, name: str, page_w: int, max_pages: int, start: int = 0
         sent = False
         try:
             for item in _pages_via_office_suite(fd, page_w, max_pages, start,
-                                                scale):
+                                                scale, comments):
                 sent = True
                 yield item
             if sent:
@@ -226,7 +230,7 @@ def office_pages(fd: int, name: str, page_w: int, max_pages: int, start: int = 0
 
 
 def office_text(fd: int, pages: list, page_w: int, max_pages: int,
-                engine: str = "libreoffice") -> dict:
+                engine: str = "libreoffice", comments: bool = False) -> dict:
     """The selectable text of an office document's pages, in the shape of
     pdf.page_text, from the layout office_pages() paints with: LibreOffice's
     PDF when office_pages() would use it, falling back the same way, or the
@@ -241,7 +245,7 @@ def office_text(fd: int, pages: list, page_w: int, max_pages: int,
     every = list(range(max_pages))
     if engine != "builtin" and office_suite():
         try:
-            return _text_via_office_suite(fd, page_w, max_pages)
+            return _text_via_office_suite(fd, page_w, max_pages, comments)
         except Exception as exc:
             print("office suite: %s — using the built-in layout" % exc,
                   file=sys.stderr)

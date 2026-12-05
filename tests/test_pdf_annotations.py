@@ -10,7 +10,7 @@
 """Los comentarios de un PDF que no están aplanados en la página.
 
 Un PDF escrito a mano lleva una sola anotación, un cuadrado rojo relleno
-en el centro de una página en blanco. Con el ajuste pdf_annotations
+en el centro de una página en blanco. Con el ajuste show_comments
 encendido (lo predeterminado) el centro de la página sale rojo; apagado,
 blanco. También se comprueba que el ajuste llegue al trabajo del worker y
 a la clave de la caché, para que cambiarlo nunca muestre páginas de la
@@ -140,21 +140,23 @@ class Setting(Fixture):
     def test_on_by_default(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "config.ini")
+            os.environ.pop("QUICKVIEW_SHOW_COMMENTS", None)
             os.environ.pop("QUICKVIEW_PDF_ANNOTATIONS", None)
-            self.assertIs(config.load(path)["pdf_annotations"], True)
+            self.assertIs(config.load(path)["show_comments"], True)
             with open(path, "w") as fh:
-                fh.write("[preview]\npdf_annotations = false\n")
-            self.assertIs(config.load(path)["pdf_annotations"], False)
+                fh.write("[preview]\nshow_comments = false\n")
+            self.assertIs(config.load(path)["show_comments"], False)
 
     def test_default_file_names_it(self):
-        self.assertIn("pdf_annotations = true", config.DEFAULT_FILE)
+        self.assertIn("show_comments = true", config.DEFAULT_FILE)
+        self.assertNotIn("pdf_annotations", config.DEFAULT_FILE)
 
     def test_job_and_cache_key_follow_the_setting(self):
         st = os.stat(self.pdf)
-        common.SETTINGS["pdf_annotations"] = True
+        common.SETTINGS["show_comments"] = True
         on = DocumentView.pdf_page_key(self.pdf, st, SIDE, 1.0)(0)
         self.assertEqual(DocumentView.pdf_extra(), {"annotations": True})
-        common.SETTINGS["pdf_annotations"] = False
+        common.SETTINGS["show_comments"] = False
         off = DocumentView.pdf_page_key(self.pdf, st, SIDE, 1.0)(0)
         self.assertEqual(DocumentView.pdf_extra(), {"annotations": False})
         # Páginas con y sin comentarios nunca comparten entrada de caché.

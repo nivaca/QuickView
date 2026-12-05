@@ -22,7 +22,7 @@ Para Dolphin hay dos piezas más. `dolphin_shortcut.py` escribe el atajo en la c
 
 ## Implementación
 
-Está escrito en Python 3.15 o posterior, con PySide6 (Qt 6, LGPL 3.0), cuyo módulo QtPdf dibuja los PDF con PDFium; Pygments colorea el código, y el cliente rápido está en Rust, con solo su biblioteca estándar. La lista completa del software libre que usa, con sus licencias, está en `docs/THIRD-PARTY.md`. El repositorio tiene 107 archivos y unas 25 000 líneas, de las cuales unas 8000 son pruebas.
+Está escrito en Python 3.15 o posterior, con PySide6 (Qt 6, LGPL 3.0), cuyo módulo QtPdf dibuja los PDF con PDFium; Pygments colorea el código, y el cliente rápido está en Rust, con solo su biblioteca estándar. La lista completa del software libre que usa, con sus licencias, está en `docs/THIRD-PARTY.md`. El repositorio tiene 108 archivos y unas 25 500 líneas, de las cuales unas 8400 son pruebas.
 
 ### La jaula y lo que sale de ella
 
@@ -36,9 +36,13 @@ Las páginas son imágenes, así que para seleccionar texto hay que saber dónde
 
 Dolphin 26.08 olvida los atajos de los menús de servicio en sus ventanas abiertas cada vez que se aplican sus ajustes, aunque no cambien. La corrección llegará con Dolphin 26.12. Mientras tanto, QuickView devuelve la barra espaciadora al iniciar sesión y escucha en el bus de sesión las dos señales con que Dolphin anuncia esos momentos, para ofrecer reiniciarlo con una notificación.
 
-### Los comentarios de los PDF
+### Los comentarios
 
-Los comentarios que se añaden a un PDF (un resaltado, un rectángulo, una nota, un cuadro de texto) no forman parte de la página: el PDF los guarda aparte, como anotaciones, cada una con su propio dibujo, hasta que alguien los aplana. QtPdf solo dibuja las anotaciones si se le pide con una bandera, y hasta la versión 1.0.4 QuickView no la pedía, así que esos comentarios no aparecían. Ahora la pide por omisión; el ajuste `pdf_annotations` (**Show comments** en la ventana de ajustes) puede quitarla. El trabajador recibe el ajuste con cada trabajo, y las páginas con comentarios se guardan en la caché con otra clave que las que no los tienen, para que al cambiar el ajuste no aparezcan páginas de la otra clase. Las notas se ven solo como su icono: su texto está en una ventana emergente que el visor no abre.
+Los comentarios que se añaden a un PDF (un resaltado, un rectángulo, una nota, un cuadro de texto) no forman parte de la página: el PDF los guarda aparte, como anotaciones, cada una con su propio dibujo, hasta que alguien los aplana. QtPdf solo dibuja las anotaciones si se le pide con una bandera, y hasta la versión 1.0.4 QuickView no la pedía, así que esos comentarios no aparecían. Ahora la pide por omisión. Las notas se ven solo como su icono: su texto está en una ventana emergente que el visor no abre.
+
+Los documentos de texto (`docx`, `odt`, `doc`, `rtf`) se muestran por medio del PDF que LibreOffice hace de ellos en la jaula. Para que traigan sus comentarios, QuickView le pide el filtro `writer_pdf_Export` con la opción `ExportNotesInMargin`: cada comentario queda en el margen, con su autor y su fecha, y la página sale algo más pequeña para dejarle sitio. La opción `ExportNotes` va apagada, porque añadía una nota al PDF que se veía como un icono sobre el texto. El texto seleccionable sale de la misma conversión.
+
+Un solo ajuste, `show_comments` (**Show comments in PDFs and documents** en la ventana de ajustes), gobierna las dos clases de documento; hasta la versión 1.1.1 se llamaba `pdf_annotations` y valía solo para los PDF, y ese nombre se sigue leyendo. El trabajador recibe el ajuste con cada trabajo, y las páginas con comentarios se guardan en la caché con otra clave que las que no los tienen.
 
 ### La página web
 
@@ -46,11 +50,11 @@ Las páginas HTML se muestran con Qt WebEngine, que las dibuja con Qt Quick, y e
 
 ## Validación
 
-Hay 538 pruebas automáticas, en 34 archivos, que corren sin pantalla (las de Qt usan la plataforma `offscreen`); GitHub Actions las corre con cada push. `tools/test.py` corre cada archivo en un proceso propio, todos a la vez, de modo que la suite tarda lo que su archivo más lento, unos trece segundos. Cubren el enrutamiento de cada tipo de archivo, los decodificadores, la jaula y la verificación de lo que devuelve, la caché, la configuración, los comentarios de los PDF, la selección de texto, el zoom, la cuadrícula, el atajo de Dolphin y su vigilante, el paquete, el guion de publicación y la firma de una versión, esta con una clave hecha en la prueba y nunca con la del autor. Las pruebas del vigilante usan sustitutos y no envían nada al bus de sesión real, donde un vigilante instalado las oiría; las de LibreOffice se saltan donde no está instalado.
+Hay 548 pruebas automáticas, en 35 archivos, que corren sin pantalla (las de Qt usan la plataforma `offscreen`); GitHub Actions las corre con cada push. `tools/test.py` corre cada archivo en un proceso propio, todos a la vez, de modo que la suite tarda lo que su archivo más lento, unos trece segundos. Cubren el enrutamiento de cada tipo de archivo, los decodificadores, la jaula y la verificación de lo que devuelve, la caché, la configuración, los comentarios de los PDF y de los documentos, la selección de texto, el zoom, la cuadrícula, el atajo de Dolphin y su vigilante, el paquete, el guion de publicación y la firma de una versión, esta con una clave hecha en la prueba y nunca con la del autor. Las pruebas del vigilante usan sustitutos y no envían nada al bus de sesión real, donde un vigilante instalado las oiría; las de LibreOffice se saltan donde no está instalado.
 
 Varias pruebas reproducen fallos encontrados en una revisión completa del código antes de la versión 1.0: la miniatura falsa de una presentación, la tubería con nombre que congelaba el demonio, los nombres de archivo que no son UTF-8, una búsqueda lenta que pintaba sus resultados en el documento siguiente y respuestas malformadas del trabajador. Se comprobó, además, que esas pruebas fallaban con el código anterior. La vista HTML se revisó con capturas de la pantalla real, porque una imagen dibujada por Qt puede mostrar una página que la pantalla no muestra.
 
-Las operaciones nuevas del trabajador se probaron dentro de la jaula real, con LibreOffice y sin él. Los comentarios de los PDF se probaron con un PDF escrito a mano, cuya única marca es un cuadrado rojo guardado como anotación, y comparando página por página un grupo de PDF con comentarios de todas las clases, dibujados con la bandera y sin ella. Las vistas se revisaron a ojo, guardando imágenes del panel dibujado fuera de pantalla. El diagnóstico del atajo perdido salió de leer el código fuente de Dolphin, y el vigilante se probó contra un Dolphin en marcha sin cerrarlo.
+Las operaciones nuevas del trabajador se probaron dentro de la jaula real, con LibreOffice y sin él. Los comentarios de los PDF se probaron con un PDF escrito a mano, cuya única marca es un cuadrado rojo guardado como anotación, y comparando página por página un grupo de PDF con comentarios de todas las clases, dibujados con la bandera y sin ella. Los de los documentos de texto, con un `odt` y un `docx` escritos a mano, de una frase con un comentario, convertidos por LibreOffice con el margen y sin él, también dentro de la jaula real. Las vistas se revisaron a ojo, guardando imágenes del panel dibujado fuera de pantalla. El diagnóstico del atajo perdido salió de leer el código fuente de Dolphin, y el vigilante se probó contra un Dolphin en marcha sin cerrarlo.
 
 ## Plataforma
 

@@ -91,7 +91,17 @@ class OfficeViewMixin:
         # The engine is part of the key: pages laid out by the built-in
         # converter must not outlive a LibreOffice install, or a change of
         # office_engine, or vice versa.
+        # Con LibreOffice, los comentarios en el margen cambian la página:
+        # las que los tienen se guardan aparte de las que no.
+        if engine == "lo" and SETTINGS["show_comments"]:
+            engine = "loc"
         return lambda i: cache_key(path, st, page_w, 0, f"off{engine}{i}@{scale:g}")
+
+    @staticmethod
+    def office_comments() -> dict:
+        """What an office job carries for the comments: whether LibreOffice
+        is to print them in the margin."""
+        return {"comments": bool(SETTINGS["show_comments"])}
 
     def office_engine_tag(self) -> str:
         """The engine show_office() lays a document out with, as keyed."""
@@ -150,7 +160,7 @@ class OfficeViewMixin:
             except ValueError:
                 pass
         extra = {"name": os.path.basename(path), "limit": text_limit(),
-                 "engine": engine_setting}
+                 "engine": engine_setting, **self.office_comments()}
         if total > 0:
             log.debug("disk cache hit (office): %s", path)
             self._pdf_show_cached(
@@ -186,7 +196,7 @@ class OfficeViewMixin:
                "limit": text_limit(),
                "engine": "libreoffice" if engine == "lo" else "builtin",
                "page_w": page_w, "max_pages": PREFETCH_PAGES,
-               "start": 0, "scale": scale}
+               "start": 0, "scale": scale, **self.office_comments()}
         return lambda done: self._warm_pages(
             path, job, page_key, lambda _ok, _pages: done())
 
@@ -217,7 +227,7 @@ class OfficeViewMixin:
         job = {"op": "office", "name": os.path.basename(path),
                "limit": text_limit(), "engine": "libreoffice",
                "page_w": page_w, "max_pages": SETTINGS["pdf_max_pages"],
-               "start": 0, "scale": scale}
+               "start": 0, "scale": scale, **self.office_comments()}
         state["job"] = self._warm_pages(
             path, job, self.office_page_key(path, st, page_w, scale, "lo"),
             on_done)

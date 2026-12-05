@@ -276,7 +276,8 @@ def op_officetext(job, src, fd, out):
     out.header(1)
     out.json(renderers.office_text(fd, job.get("pages") or [], job["page_w"],
                                    job["max_pages"],
-                                   job.get("engine", "libreoffice")))
+                                   job.get("engine", "libreoffice"),
+                                   bool(job.get("comments", False))))
 
 
 op_mdtext = _reading_text(renderers.markdown_text)
@@ -315,6 +316,8 @@ def op_office(job, src, fd, out):
             job["max_pages"], job.get("start", 0),
             job.get("engine", "libreoffice"),
             job.get("scale", 1.0),
+            # Los comentarios, en el margen (solo con LibreOffice).
+            bool(job.get("comments", False)),
         ):
             if first:
                 out.header(count, kind="pages")

@@ -335,16 +335,29 @@ class PdfComments(TempConfig):
     def setUp(self):
         super().setUp()
         os.environ.pop("QUICKVIEW_PDF_ANNOTATIONS", None)
+        os.environ.pop("QUICKVIEW_SHOW_COMMENTS", None)
 
     def test_on_by_default_and_off_is_saved(self):
         dialog = settings_dialog.SettingsDialog(self.path)
-        self.assertTrue(dialog.pdf_annotations.isChecked())
-        dialog.pdf_annotations.setChecked(False)
+        self.assertTrue(dialog.show_comments.isChecked())
+        dialog.show_comments.setChecked(False)
         self.assertTrue(dialog.apply())
-        self.assertIn("pdf_annotations = false", self.read())
+        self.assertIn("show_comments = false", self.read())
         # Al reabrir, la casilla recuerda lo guardado.
         again = settings_dialog.SettingsDialog(self.path)
-        self.assertFalse(again.pdf_annotations.isChecked())
+        self.assertFalse(again.show_comments.isChecked())
+
+    def test_the_old_name_is_read_and_renamed(self):
+        # Un archivo de 1.1.x, con el ajuste de entonces, solo para PDF.
+        with open(self.path, "w") as fh:
+            fh.write("[preview]\npdf_annotations = false\n")
+        dialog = settings_dialog.SettingsDialog(self.path)
+        self.assertFalse(dialog.show_comments.isChecked())
+        dialog.show_comments.setChecked(True)
+        self.assertTrue(dialog.apply())
+        text = self.read()
+        self.assertIn("show_comments = true", text)
+        self.assertNotIn("pdf_annotations", text)
 
 
 if __name__ == "__main__":

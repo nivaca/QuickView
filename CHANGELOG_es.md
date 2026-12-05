@@ -8,6 +8,30 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 
 ## Sin publicar
 
+### Nuevo
+
+- **Los comentarios de los documentos de texto.** Un documento de texto de
+  Word u ODF (`docx`, `odt`, y los viejos `doc` y `rtf`) maquetado por
+  LibreOffice muestra ahora sus comentarios: cada uno en el margen, con su
+  autor y su fecha, y una línea hasta el texto que comenta, que aparece
+  resaltado. Para hacer sitio al margen, LibreOffice dibuja la página un
+  poco más pequeña. El texto seleccionable incluye los comentarios, y las
+  páginas con ellos y sin ellos se guardan aparte en la caché. La
+  maquetación propia no muestra comentarios.
+
+### Cambios
+
+- **Un solo ajuste para los comentarios.** `[preview] pdf_annotations`,
+  que mostraba los comentarios de un PDF, es ahora `[preview]
+  show_comments` (encendido por omisión), para los PDF y los documentos de
+  texto por igual, y **Show comments in PDFs and documents** en Settings →
+  Previews. Un archivo de ajustes que todavía diga `pdf_annotations` sigue
+  valiendo, y la ventana de ajustes reescribe esa línea con el nombre
+  nuevo; `QUICKVIEW_PDF_ANNOTATIONS` también se sigue leyendo, después de
+  `QUICKVIEW_SHOW_COMMENTS`.
+
+## 1.1.1 — 2026-12-01
+
 ### Cambios
 
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya

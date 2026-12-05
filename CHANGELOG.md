@@ -6,6 +6,28 @@ tags, are dated.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Unreleased
+
+### Added
+
+- **Comments in text documents.** A Word or ODF text document (`docx`,
+  `odt`, and the old `doc` and `rtf`) laid out by LibreOffice now shows its
+  comments: each one in the margin, with its author and date, and a line to
+  the text it comments on, which is highlighted. To make room for the
+  margin LibreOffice draws the page a little smaller. The selectable text
+  includes the comments, and the pages with and without them are cached
+  apart. The built-in layout shows no comments.
+
+### Changed
+
+- **One setting for the comments.** `[preview] pdf_annotations`, which
+  showed a PDF's comments, is now `[preview] show_comments` (on by
+  default), for PDFs and text documents alike, and **Show comments in
+  PDFs and documents** in Settings → Previews. A settings file that still
+  says `pdf_annotations` keeps working, and the settings window rewrites
+  that line with the new name; `QUICKVIEW_PDF_ANNOTATIONS` is still read
+  too, after `QUICKVIEW_SHOW_COMMENTS`.
+
 ## 1.1.1 — 2026-12-01
 
 ### Changed

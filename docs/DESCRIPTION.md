@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in twelve stages.
+explain how it was made, in thirteen stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -233,8 +233,8 @@ not part of the page: they are kept apart from it, as annotations, each
 with its own drawing, until somebody flattens them into the page.  QtPdf
 draws the annotations only when it is asked to, with a flag, and QuickView
 never asked; so the page was right and the comments were missing.  The
-flag is now set by default, and a setting, `pdf_annotations` (**Show
-comments** in the settings window), can leave them out again.  The jailed
+flag is now set by default, and a setting, then called `pdf_annotations`
+(**Show comments** in the settings window), can leave them out again.  The jailed
 worker gets the setting with each job, and the pages with comments are
 cached under another key than those without, so that changing the setting
 never shows a page of the other kind.  A note shows only as its icon: its
@@ -259,15 +259,46 @@ version; only then does it push the tag and make the release on GitHub.
 If the build fails, nothing has left the machine but the RPM sent to
 Copr, and the script says how to undo the local commit and tag.
 
+13. Comments in documents
+-------------------------
+
+After the PDFs, I wanted the comments of Word and ODF documents too.
+QuickView shows such a document through a PDF that LibreOffice makes of
+it, in the jail, and that PDF had no comments.  LibreOffice can print them
+in the margin, as it does on paper when asked: each comment in a box at
+the side, with its author and date, a line to the text it comments on,
+and that text highlighted.  Its PDF filter takes the same option, and
+`--convert-to` accepts a filter's options written in JSON, so the change
+is in what QuickView asks for: for a text document
+(`docx`, `odt`, `doc`, `rtf`), `pdf:writer_pdf_Export` with
+`ExportNotesInMargin` on.  With it LibreOffice also put a note in the PDF,
+which QuickView then drew as an icon over the commented line, so I turned
+that off (`ExportNotes`).  The page comes out a little smaller, to make
+room for the margin.  Slide decks are left as they were: that option is
+Writer's, and the built-in layout has no comments to show.
+
+The selectable text comes from the same conversion, so the words fall
+where the page shows them, comments included, and the pages with comments
+are cached apart from those without.  The PDF setting became one for both
+kinds of document, `show_comments`.  The old name is still read, so a
+settings file from 1.1 keeps its choice, and the settings window rewrites
+the old line with the new name the first time it saves.
+
+To test it I wrote by hand an `odt` and a `docx` of one sentence with one
+comment, and converted each with LibreOffice, with and without the margin:
+the comment's text and its author are in the first and not in the second.
+I also ran the conversion inside the real jail, with LibreOffice from
+Flathub, and looked at the two pages side by side.
+
 Testing
 -------
 
-There are 538 automatic tests, in 34 files, which run without a display
+There are 548 automatic tests, in 35 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some thirteen seconds.  They cover the routing of each kind of file, the
 decoders, the jail and the checks of what comes out of it, the cache, the
-settings, the comments of PDFs, the text selection, the zoom, the index sheet, the Dolphin
+settings, the comments of PDFs and documents, the text selection, the zoom, the index sheet, the Dolphin
 shortcut and its watch (with stand-ins, so that no test sends anything on
 the real session bus), the package, the release script and the signing
 of a release (with a key made in the test).  The tests of
@@ -279,5 +310,5 @@ offscreen.  The diagnosis of the lost Dolphin shortcut was made by reading
 Dolphin's source, and the watch was tried against a running Dolphin
 without closing it.  The HTML view was checked with screenshots of the
 real screen, since a picture drawn by Qt can show a page that the
-screen does not.  The repository has 107 files and around 25,000 lines,
-of which about 8,000 are tests.
+screen does not.  The repository has 108 files and around 25,500 lines,
+of which about 8,400 are tests.

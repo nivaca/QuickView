@@ -50,8 +50,8 @@ _SETTINGS = {
     "text_limit_kb": ("preview", int, 1024, "QUICKVIEW_TEXT_LIMIT_KB",
                       1, 1024 * 64),
     "pdf_max_pages": ("preview", int, 50, "QUICKVIEW_PDF_MAX_PAGES", 1, 2000),
-    "pdf_annotations": ("preview", bool, True, "QUICKVIEW_PDF_ANNOTATIONS",
-                        None, None),
+    "show_comments": ("preview", bool, True, "QUICKVIEW_SHOW_COMMENTS",
+                      None, None),
     "office_engine": ("preview", str, "libreoffice", "QUICKVIEW_OFFICE_ENGINE",
                       None, None),
     "log_level": ("logging", str, "info", "QUICKVIEW_LOG_LEVEL", None, None),
@@ -96,9 +96,12 @@ text_limit_kb = 1024
 # How many pages of a PDF or office document to render at most.
 pdf_max_pages = 50
 
-# Show a PDF's comments (highlights, notes, drawings, stamps, text boxes)
-# that are not flattened into the page. Notes show as their icon.
-pdf_annotations = true
+# Show the comments of PDFs and text documents. In a PDF: highlights,
+# notes, drawings, stamps and text boxes that are not flattened into the
+# page (notes show as their icon). In a text document (docx, odt, doc,
+# rtf), laid out by LibreOffice: each comment in the margin, with its
+# author and date; the builtin layout shows none.
+show_comments = true
 
 # How office documents are laid out: Word (docx, odt), slide decks (pptx,
 # ppsx, odp), and the legacy doc, xls, ppt and rtf.
@@ -229,6 +232,11 @@ def _clamp(value, low, high):
 # names are made of. Anything else ("}", ";", quotes) could end the rule it
 # sits in and start one of its own.
 _FONT_KEYS = ("code_font", "reading_font")
+
+# Nombres viejos de un ajuste, que un archivo o el entorno pueden traer
+# todavía: se leen si falta el nuevo, y save() reescribe su línea con el
+# nombre nuevo. pdf_annotations era el ajuste de 1.1.x, solo para PDF.
+_OLD_NAMES = {"show_comments": ("pdf_annotations", "QUICKVIEW_PDF_ANNOTATIONS")}
 FONT_NAME_MAX = 64
 
 
@@ -251,6 +259,11 @@ def load(path: str = CONFIG_FILE) -> dict:
         raw = os.environ.get(env)
         if raw is None:
             raw = parsed.get(section, name, fallback=None)
+        if raw is None and name in _OLD_NAMES:
+            old, old_env = _OLD_NAMES[name]
+            raw = os.environ.get(old_env)
+            if raw is None:
+                raw = parsed.get(section, old, fallback=None)
         if raw is None:
             out[name] = default
             continue
@@ -337,6 +350,10 @@ def save(values: dict, path: str = CONFIG_FILE):
         if not entry:
             continue
         name = entry.group(1)
+        # Una línea con el nombre viejo de un ajuste toma el nuevo.
+        for new, (old, _env) in _OLD_NAMES.items():
+            if name == old and new in pending:
+                name = new
         if name in pending and _SETTINGS[name][0] == section:
             lines[i] = f"{name} = {pending.pop(name)}"
 

@@ -129,13 +129,13 @@ class DocumentViewMixin:
     def pdf_extra() -> dict:
         """What a PDF job carries beyond the geometry: whether to draw the
         comments not flattened into the page."""
-        return {"annotations": bool(SETTINGS["pdf_annotations"])}
+        return {"annotations": bool(SETTINGS["show_comments"])}
 
     @staticmethod
     def pdf_page_key(path: str, st, page_w: int, scale: float):
         # The pages with comments are cached apart from those without, so
         # that changing the setting never shows the other kind.
-        tag = "pdfa" if SETTINGS["pdf_annotations"] else "pdf"
+        tag = "pdfa" if SETTINGS["show_comments"] else "pdf"
         return lambda i: cache_key(path, st, page_w, 0, f"{tag}{i}@{scale:g}")
 
     def show_pdf(self, path: str):

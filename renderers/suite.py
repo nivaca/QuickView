@@ -235,6 +235,23 @@ def suite_command(workdir: str, args: list) -> list:
     return [*jail, *flags, *args]
 
 
+# Los documentos de texto pasan por Writer, cuyo filtro PDF sabe poner los
+# comentarios en el margen de la página, con su autor y su fecha.
+_WRITER_KINDS = frozenset({".docx", ".odt", ".doc", ".rtf"})
+# ExportNotes apagado: en el margen ya está el texto, y la nota del PDF
+# solo añadiría un icono encima de la línea comentada.
+_PDF_WITH_COMMENTS = ('pdf:writer_pdf_Export:{'
+                      '"ExportNotesInMargin":{"type":"boolean","value":"true"},'
+                      '"ExportNotes":{"type":"boolean","value":"false"}}')
+
+
+def pdf_target(kind: str, comments: bool) -> str:
+    """What --convert-to is given for a PDF of a document of this kind: the
+    plain "pdf", or, for a text document with comments wanted, Writer's
+    PDF filter with the comments printed in the margin."""
+    return _PDF_WITH_COMMENTS if comments and kind in _WRITER_KINDS else "pdf"
+
+
 # ODF packages name their type in a "mimetype" member.
 _ODF_SUITE_KINDS = {
     b"application/vnd.oasis.opendocument.text": ".odt",
@@ -311,8 +328,10 @@ def _ole_kind(data: bytes) -> str:
 
 
 def _pages_via_office_suite(fd: int, page_w: int, max_pages: int, start: int = 0,
-                            scale: float = 1.0):
-    """Convert with LibreOffice to PDF, then render that like any PDF."""
+                            scale: float = 1.0, comments: bool = False):
+    """Convert with LibreOffice to PDF, then render that like any PDF.
+
+    comments puts a text document's comments in the page's margin."""
     import tempfile
 
     with _rewound(fd) as fh:
@@ -320,13 +339,15 @@ def _pages_via_office_suite(fd: int, page_w: int, max_pages: int, start: int = 0
         if not kind:
             raise RuntimeError("not a document LibreOffice is used for")
         with tempfile.TemporaryDirectory(prefix="qv-office-") as tmp:
-            pdf = _suite_convert(fh, kind, "pdf", tmp)
+            pdf = _suite_convert(fh, kind, pdf_target(kind, comments), tmp)
             yield from render_pdf(pdf, page_w, max_pages, start, scale)
 
 
-def _text_via_office_suite(fd: int, page_w: int, max_pages: int) -> dict:
+def _text_via_office_suite(fd: int, page_w: int, max_pages: int,
+                           comments: bool = False) -> dict:
     """Every page's selectable text, from the PDF LibreOffice makes of the
-    document: the same conversion _pages_via_office_suite renders."""
+    document: the same conversion _pages_via_office_suite renders, comments
+    included, so the words fall where the pages show them."""
     import os
     import tempfile
 
@@ -335,7 +356,7 @@ def _text_via_office_suite(fd: int, page_w: int, max_pages: int) -> dict:
         if not kind:
             raise RuntimeError("not a document LibreOffice is used for")
         with tempfile.TemporaryDirectory(prefix="qv-office-") as tmp:
-            pdf = _suite_convert(fh, kind, "pdf", tmp)
+            pdf = _suite_convert(fh, kind, pdf_target(kind, comments), tmp)
             pdf_fd = os.open(pdf, os.O_RDONLY)
             try:
                 return page_text(pdf, pdf_fd, list(range(max_pages)), page_w,
@@ -385,9 +406,12 @@ def _suite_convert(fh, kind: str, target: str, tmp: str) -> str:
         os.killpg(proc.pid, signal.SIGKILL)
         proc.communicate()  # reaps it and closes the stderr pipe
         raise RuntimeError("timed out after %d s" % OFFICE_SUITE_TIMEOUT)
-    result = os.path.join(tmp, "doc." + target)
+    # Con opciones de filtro ("pdf:writer_pdf_Export:{…}") la salida se
+    # llama por la extensión sola.
+    result = os.path.join(tmp, "doc." + target.split(":", 1)[0])
     if not os.path.isfile(result):
         tail = err.decode("utf-8", "replace").strip()[-200:]
         raise RuntimeError("no %s produced (exit %s) %s"
-                           % (target.upper(), proc.returncode, tail))
+                           % (target.split(":", 1)[0].upper(),
+                              proc.returncode, tail))
     return result

@@ -90,6 +90,11 @@ jail like any preview; other files show their type's icon.
 - **Office documents are laid out as pages**, like a PDF, rather than shown
   as a wall of text. With LibreOffice installed, slide decks get a page per
   slide, and old `.doc`, `.xls`, `.ppt` and `.rtf` files open too.
+- **Comments show**, in PDFs and in text documents. A PDF's highlights,
+  notes, drawings, stamps and text boxes appear as the PDF stores them; a
+  `.docx`, `.odt`, `.doc` or `.rtf` laid out by LibreOffice gets each
+  comment in the margin, with its author and date. One setting,
+  `show_comments`, turns them off.
 - **Spreadsheets open as a real grid**, one tab per sheet, with the column
   letters and row numbers the file actually uses, figures formatted the way
   the workbook formats them — decimals, thousands separators, currency,
@@ -134,7 +139,7 @@ jail like any preview; other files show their type's icon.
 | Archives (zip, rar, 7z, tar…) | Contents listing with sizes — nothing is extracted |
 | Spreadsheets (xlsx, xlsm, ods) | A table per sheet, with tabs along the bottom |
 | Old Excel workbooks (xls) | The same table and tabs, converted by LibreOffice when it is installed; the metadata card otherwise |
-| Office docs (docx, odt)  | Laid out as pages, like a PDF — exactly as LibreOffice lays them out when it is installed |
+| Office docs (docx, odt)  | Laid out as pages, like a PDF — exactly as LibreOffice lays them out when it is installed, with the comments in the margin |
 | Slide decks (pptx, ppsx, odp) | A page per slide with LibreOffice; without it, the thumbnail the deck embeds, with its text a button away |
 | Legacy office (doc, ppt, rtf) | Laid out as pages by LibreOffice when it is installed; the metadata card otherwise |
 | Folders             | Item count and contents listing            |
@@ -564,7 +569,7 @@ the daemon starts.
 | `[preview] book_theme` | `paper` | Page colours for EPUB books and rendered Markdown: `paper`, `sepia`, `dark`, `gruvbox-dark`, `gruvbox-light` |
 | `[preview] text_limit_kb` | `1024` | How much of a text file to read before truncating |
 | `[preview] pdf_max_pages` | `50` | Pages rendered from a PDF or office document |
-| `[preview] pdf_annotations` | `true` | Show a PDF's comments that are not flattened into the page (highlights, notes, drawings, stamps, text boxes); notes show as their icon |
+| `[preview] show_comments` | `true` | Show the comments of PDFs (highlights, notes, drawings, stamps and text boxes not flattened into the page; notes show as their icon) and of text documents laid out by LibreOffice (docx, odt, doc, rtf: each comment in the margin, with its author and date). Until 1.1.1 it was `pdf_annotations`, for PDFs only; that name is still read |
 | `[preview] office_engine` | `libreoffice` | How office documents are laid out: `libreoffice` (exact, ~1-2 s on first open, when installed) or `builtin` (instant, approximate — decks show their thumbnail, and doc/xls/ppt/rtf the metadata card) |
 | `[fonts] code_font` | `monospace` | Font family for source files and plain text; `monospace` is the desktop's fixed-width font |
 | `[fonts] code_font_size` | `12` | Its size, in pixels |
