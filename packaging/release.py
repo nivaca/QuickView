@@ -93,6 +93,11 @@ AUTHOR = "Nicolas Vaughan <nicolasvaughan@proton.me>"
 UNRELEASED = "## Unreleased"
 
 
+#  Quien firma la etiqueta lleva el correo de la clave, para que
+#  GitHub la muestre como verificada (no cambia el de los commits)
+TAGGER = ("-c", "user.email=nicolasvaughan@proton.me")
+
+
 def zenodo_token() -> bool:
     """Whether tools/zenodo.py finds a Zenodo token, in $ZENODO_TOKEN or
     in the desktop keyring (secret-tool)."""
@@ -365,7 +370,7 @@ def sign_command(fpr: str, paths: list) -> list:
 def tag_commands(fpr: str, version: str) -> list:
     """The signed tag, and its check."""
     tag = f"v{version}"
-    return [["git", "tag", "--sign", "--local-user", fpr, "-m",
+    return [["git", *TAGGER, "tag", "--sign", "--local-user", fpr, "-m",
              f"QuickView {version}", tag],
             ["git", "tag", "--verify", tag]]
 
