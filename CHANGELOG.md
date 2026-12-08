@@ -6,6 +6,13 @@ tags, are dated.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Unreleased
+
+- The release script (`packaging/release.py`) makes the tag with
+  nicolasvaughan@proton.me, the address of the signing key, as the
+  tagger's, so that GitHub shows the tag as verified; the commits keep
+  their own address.
+
 ## 1.2.0 — 2026-12-04
 
 ### Added

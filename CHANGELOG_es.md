@@ -6,6 +6,13 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Sin publicar
+
+- El guion de publicación (`packaging/release.py`) pone la etiqueta con
+  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
+  quien etiqueta, para que GitHub la muestre como verificada; los commits
+  conservan la suya.
+
 ## 1.2.0 — 2026-12-04
 
 ### Nuevo
