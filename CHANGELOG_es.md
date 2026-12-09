@@ -12,6 +12,15 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits
   conservan la suya.
+- Los guiones de instalación son de Python: `install.py` y `uninstall.py`
+  reemplazan a `install.sh` y `uninstall.sh`, con las mismas opciones
+  (`--pip-qt`, y `--purge` para borrar también los ajustes y `.venv`), los
+  mismos mensajes y los mismos archivos, así que los nuevos actualizan o
+  quitan una instalación hecha con los viejos. `./install.py --uninstall`
+  hace lo mismo que `./uninstall.py`. El RPM deja fuera los dos guiones, y
+  las notas de cada versión nombran los nuevos. `tests/test_install.py`
+  comprueba los archivos que se escriben y se borran, y que los ajustes
+  nunca se tocan, sin correr ningún comando.
 
 ## 1.2.0 — 2026-12-04
 

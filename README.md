@@ -117,7 +117,7 @@ jail like any preview; other files show their type's icon.
   its defaults commented in on first run — including a **Breeze theme** that
   drops the Quick Look look and follows your Plasma colour scheme instead.
 - **Easy to install.** On Fedora it is a signed package from Copr that
-  `dnf` keeps up to date; elsewhere `install.sh` builds a virtualenv and
+  `dnf` keeps up to date; elsewhere `install.py` builds a virtualenv and
   touches no system packages. **Enter** opens the file in its real
   application whenever the preview is not enough.
 
@@ -595,14 +595,14 @@ sizes, frame counts, worker timeouts — and is deliberately not configurable.
 ## Requirements
 
 On Fedora, the [Copr package](#fedora-from-copr-recommended) brings in all
-of this by itself; the list below is for `install.sh`.
+of this by itself; the list below is for `install.py`.
 
 - **KDE Plasma** with Dolphin (Wayland or X11). Nothing else in the desktop
   is assumed — the Space binding is a Dolphin service menu.
 - **bubblewrap** (`bwrap`) — mandatory, not optional: every parser runs
   inside the jail it provides. `pacman -S bubblewrap`,
   `apt install bubblewrap`, `dnf install bubblewrap`.
-- **Python 3.15+**. `install.sh` creates a virtualenv in `.venv/`. The
+- **Python 3.15+**. `install.py` creates a virtualenv in `.venv/`. The
   virtualenv is made with `--system-site-packages`, so a PySide6 your
   distribution already ships (6.4+) is used as-is and nothing is downloaded;
   only when there is no usable system copy does it pip-install a private
@@ -619,20 +619,20 @@ of this by itself; the list below is for `install.sh`.
 - Distributions that split PySide6 into per-module packages (Debian,
   Ubuntu) may leave out `QtPdf`, `QtWebEngine` or `QtMultimedia`. Each one
   costs exactly one preview type — PDF/office, HTML, and audio/video
-  respectively — and `install.sh` names the missing ones on the way past.
+  respectively — and `install.py` names the missing ones on the way past.
 - **Pygments**, optional — a system Pygments is used when present,
-  otherwise `install.sh` installs it into the virtualenv. Without it, code
+  otherwise `install.py` installs it into the virtualenv. Without it, code
   previews are plain text.
 - **Poppler's `pdftotext`** (`poppler-utils`), optional — finds where each
   word of a PDF is, for selecting its text. Without it QtPdf does the same,
   several times more slowly.
-- **Rust** (`rustc`), optional — `install.sh` uses it to build the small
+- **Rust** (`rustc`), optional — `install.py` uses it to build the small
   fast-path client that hands a path to the daemon in under a millisecond.
   No crates and no Cargo, just `rustc`. Without it the Python client does
   the same job about 15 ms slower, which is the only difference: previews
   look and behave identically either way. `pacman -S rust`,
   `apt install rustc`, `dnf install rust`. Install it and re-run
-  `./install.sh` to pick up the faster client at any time.
+  `./install.py` to pick up the faster client at any time.
 - **`bsdtar`, `7z` or `unrar`**, optional — used to list rar, 7z and other
   archives that Python's standard library cannot read. zip and tar need
   none of them. With none installed, those archives show the metadata card.
@@ -698,28 +698,33 @@ In a clone, `git tag -v vVERSION` checks the tag.
 ```bash
 git clone https://github.com/nivaca/QuickView.git
 cd QuickView
-./install.sh
+./install.py
 ```
 
 That is this fork. The original is at
 `https://github.com/MustaphaAlioglou/QuickView.git`, and installs the same way.
 
-`./uninstall.sh` reverses all of it, Dolphin's Space shortcut included (add
+`./uninstall.py` reverses all of it, Dolphin's Space shortcut included (add
 `--purge` to drop your settings and the virtualenv too); the checkout itself
-is never touched.
+is never touched. `./install.py --uninstall` does the same.
 
-`install.sh` checks for `bwrap`, builds the virtualenv, installs PySide6
+Both scripts are in Python (3.15 or newer, the same as QuickView). Until
+version 1.2.0 they were shell scripts, `install.sh` and `uninstall.sh`; the
+new ones take the same options and write the same files, so a checkout
+installed with the old ones is updated or removed by the new ones.
+
+`install.py` checks for `bwrap`, builds the virtualenv, installs PySide6
 (a few hundred MB on first run), compiles the fast-path client if `rustc` is
 present, registers the Dolphin service menu, puts a `quickview` launcher on
 your `PATH`, and enables `quickview.socket`, which starts the daemon on the
 first preview (see [The daemon](#the-daemon)), and sets up
 [Space in Dolphin](#space-in-dolphin).
 
-Use one way or the other on a machine, not both: `install.sh`'s files in
+Use one way or the other on a machine, not both: `install.py`'s files in
 your home directory win over the package's — its units in
 `~/.config/systemd/user/` over the system ones, and its
 `~/.local/bin/quickview` over `/usr/bin/quickview` — so run
-`./uninstall.sh` before installing the package.
+`./uninstall.py` before installing the package.
 
 ### Space in Dolphin
 
@@ -756,7 +761,7 @@ uses it from its next start.
   `python3 /usr/share/quickview/dolphin_shortcut.py` (or `dolphin_shortcut.py`
   in a checkout).
 - To take the shortcut out again, add `--remove`: Quick Look's entries go,
-  and Space goes back to Dolphin's Selection Mode. `uninstall.sh` does this
+  and Space goes back to Dolphin's Selection Mode. `uninstall.py` does this
   for you; a package cannot reach your home folder, so before `sudo dnf
   remove quickview`, run `python3 /usr/share/quickview/dolphin_shortcut.py
   --remove` yourself (otherwise Space in Dolphin does nothing afterwards,
@@ -777,7 +782,7 @@ The build lands in `build/rpm/`, from the files in the checkout as they
 are, committed or not. The binary RPM is also copied into `dist/`, which
 holds only the newest RPM. The build also makes a Zip bundle of the same
 files, `build/release/quickview-VERSION.zip`: unzipped, it is a checkout
-without git, ready for `./install.sh`. Each build replaces the older ones.
+without git, ready for `./install.py`. Each build replaces the older ones.
 Packages you build are not signed, so `dnf` warns
 that it skipped the OpenPGP check. To sign them, build with `--sign` (your
 default GPG key) or `--sign=KEY` (a key ID, email or fingerprint), which
@@ -808,7 +813,7 @@ before installing: `sudo rpm --import RPM-GPG-KEY-quickview`.
   that run in it; `widgets.py` — the titlebar, seek bar and match overlay
 - `client.rs` — fast path: sends the path(s) to the daemon over a Unix
   socket in under a millisecond, no Qt and no interpreter. Built by
-  `install.sh` (plain `rustc`, no crates, no Cargo). It deliberately parses
+  `install.py` (plain `rustc`, no crates, no Cargo). It deliberately parses
   nothing — filenames are untrusted input and this is the only part of
   QuickView outside the jail, so decoding happens daemon-side in `ipc.py`
 - `client.py` — the same fast path in Python, used when no Rust toolchain
@@ -835,7 +840,7 @@ before installing: `sudo rpm --import RPM-GPG-KEY-quickview`.
 - `settings_dialog.py` — the settings window (`quickview --settings`)
 - `tools/screenshots.py` — takes the README's screenshots, offscreen
 - `packaging/` — the RPM: `quickview.spec`, `build-rpm.sh`, the systemd
-  units and launcher that both the package and `install.sh` use, the
+  units and launcher that both the package and `install.py` use, the
   release signing key, `release.py`, which makes a release from the
   changelog to Copr and GitHub, and `sign_release.py`, which signs each file of a
   release and checks the signatures with only the published key
@@ -843,8 +848,10 @@ before installing: `sudo rpm --import RPM-GPG-KEY-quickview`.
   "QuickView Settings", in the "Folder tools" submenu)
 - `quickview-settings.desktop` — the settings window's application-menu
   entry
-- `.venv/` — self-contained PySide6 install, created by `install.sh` (no
+- `.venv/` — self-contained PySide6 install, created by `install.py` (no
   system packages touched)
+- `install.py`, `uninstall.py` — install QuickView from the checkout for
+  the current user, and remove it again
 
 ## The daemon
 
@@ -886,7 +893,7 @@ exited, by the launcher on the next preview; the modes behave the same.
 - The venv must be built with the **system** Python (`/usr/bin/python3`),
   not Miniconda — conda's bundled Kerberos libraries conflict with Qt's
   networking libraries on Arch.
-- Uninstall: `./uninstall.sh` does all of this. By hand:
+- Uninstall: `./uninstall.py` does all of this. By hand:
   `systemctl --user disable --now quickview.socket quickview.service`, then
   delete this folder plus
   `~/.config/systemd/user/quickview.socket`,
@@ -1025,9 +1032,9 @@ afterwards: nothing in it was rewritten, and nothing behaves differently.
 
 - CI lints with ruff before testing, which would have caught the hang
   above on the day it was written.
-- `install.sh` repairs a virtualenv that has lost its `pyvenv.cfg` — as
-  happens when the folder is copied or synced without it — instead of
-  letting pip try to install into the system and fail.
+- `install.sh` (now `install.py`) repairs a virtualenv that has lost its
+  `pyvenv.cfg` — as happens when the folder is copied or synced without
+  it — instead of letting pip try to install into the system and fail.
 
 ## License
 

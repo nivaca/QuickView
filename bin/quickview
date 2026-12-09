@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launcher for QuickView — uses the project's own virtualenv.
-# readlink -f first: install.sh symlinks ~/.local/bin/quickview here, and
+# readlink -f first: install.py symlinks ~/.local/bin/quickview here, and
 # without resolving that link DIR lands in ~/.local instead of the repo.
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 PY="$DIR/.venv/bin/python"

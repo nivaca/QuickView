@@ -73,6 +73,8 @@ rustc -O -C strip=symbols -C panic=abort --edition 2021 \
 # the tests, tools or docs.
 install -d %{buildroot}%{_datadir}/%{name}/renderers
 install -pm 0644 *.py %{buildroot}%{_datadir}/%{name}/
+# install.py and uninstall.py are for a checkout, not for the package.
+rm %{buildroot}%{_datadir}/%{name}/install.py %{buildroot}%{_datadir}/%{name}/uninstall.py
 install -pm 0644 renderers/*.py %{buildroot}%{_datadir}/%{name}/renderers/
 # Compiled now: the jail binds /usr read-only, so a worker could never
 # write its own bytecode, and would compile every module on every start.

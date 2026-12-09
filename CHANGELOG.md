@@ -12,6 +12,15 @@ tags, are dated.
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep
   their own address.
+- The install scripts are in Python: `install.py` and `uninstall.py` take
+  the place of `install.sh` and `uninstall.sh`, with the same options
+  (`--pip-qt`, and `--purge` to remove the settings and `.venv` too), the
+  same messages and the same files written, so a checkout installed with
+  the old scripts is updated or removed by the new ones.
+  `./install.py --uninstall` does the same as `./uninstall.py`. The RPM
+  leaves the two scripts out, and the release notes name the new ones.
+  `tests/test_install.py` checks the files written and removed, and that
+  the settings are never touched, without running any command.
 
 ## 1.2.0 — 2026-12-04
 

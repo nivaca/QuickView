@@ -190,10 +190,10 @@ def release_notes(version: str, previous: str, section: str,
     rpm = next(name for name in files if name.endswith(".x86_64.rpm"))
     srpm = next(name for name in files if name.endswith(".src.rpm"))
     bundle = next((name for name in files if name.endswith(".zip")), None)
-    anywhere = (f"download `{bundle}`, unzip it, and run `./install.sh` in "
+    anywhere = (f"download `{bundle}`, unzip it, and run `./install.py` in "
                 f"the `{bundle[:-4]}` folder (or clone the repository and run "
                 "it there)" if bundle else
-                "clone the repository and run `./install.sh`")
+                "clone the repository and run `./install.py`")
     since = (f"Changes since [{previous}](https://github.com/{GITHUB_REPO}"
              f"/releases/tag/v{previous}).\n\n") if previous else ""
     rows = "\n".join(f"| `{name}` | `{digest}` |"
@@ -225,7 +225,7 @@ On another Fedora release, rebuild it with `rpmbuild --rebuild {srpm}`.
 
 Space then opens the preview in Dolphin (restart Dolphin if it was open); QuickView sets that up without overriding a shortcut you chose. There's no need to log out.
 
-**Any distribution:** {anywhere}. If you used `install.sh` before, run `./uninstall.sh` before installing the package.
+**Any distribution:** {anywhere}. If you installed it from a checkout before, run `./uninstall.py` there (`./uninstall.sh` in a checkout of 1.2.0 or older) before installing the package.
 
 ## Checking a download
 

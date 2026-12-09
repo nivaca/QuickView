@@ -5,7 +5,7 @@ __pycache__/
 # packaging/build-rpm.sh output
 build/
 
-# Compiled fast-path client, built by install.sh from client.rs
+# Compiled fast-path client, built by install.py from client.rs
 bin/quickview-client
 
 # Working notes, not part of the published project

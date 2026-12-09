@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in thirteen stages.
+explain how it was made, in fourteen stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -290,17 +290,55 @@ the comment's text and its author are in the first and not in the second.
 I also ran the conversion inside the real jail, with LibreOffice from
 Flathub, and looked at the two pages side by side.
 
+14. The install scripts in Python
+---------------------------------
+
+Up to 1.2.0, QuickView was installed from a checkout by two shell
+scripts, `install.sh` and `uninstall.sh`, about four hundred lines
+together.  My other programs install with Python scripts, and I wanted
+QuickView to do the same, so I wrote `install.py` and `uninstall.py` in
+their place.  They take the same options (`--pip-qt` to install a private
+PySide6, `--purge` to remove the settings and the virtualenv as well),
+print the same messages and write the same files; `install.py
+--uninstall` does what `uninstall.py` does, which only calls it.
+
+The work was mostly in the small things the shell did without saying.
+`sed` changes only the first placeholder of each line in the systemd
+units, and one comment of a template carries a placeholder too, so the
+new script does the same.  A `%` in the folder's name must be doubled for
+systemd.  `set -e` ended the old script at the first command that failed,
+except where a failure was allowed on purpose, and each of those places
+had to keep its own rule.  Other things became simpler: the folder's
+path no longer needs escaping for `sed`.  The package copies every `.py`
+of the top folder, so the spec now leaves the two scripts out.
+
+To be sure that nothing changed, I ran the old scripts and the new ones
+one after the other, in the same temporary folders, with a home folder
+of their own and with stand-ins for every command that would reach the
+real session (`systemctl`, `pkill`, `setsid`, `rustc`, `pip`).  There
+were six cases: a new install and a second one over it; an older
+install, with the virtualenv made without the system packages and the
+service menu as a symlink, then `--pip-qt` and `--purge`; a private
+PySide6 in the virtualenv, and a launcher on the PATH that is not
+QuickView's; a system without systemd; a virtualenv that lost its
+`pyvenv.cfg`; and no bubblewrap.  I ran them again in a folder whose name
+has `|`, `&`, `%` and a space.  `diff -r` found the written files the
+same in every case, and the messages and the commands given to the
+stand-ins were the same too, except for the name of the script in two
+messages.  The new tests check the same files without running any
+command.
+
 Testing
 -------
 
-There are 548 automatic tests, in 35 files, which run without a display
+There are 566 automatic tests, in 36 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some thirteen seconds.  They cover the routing of each kind of file, the
 decoders, the jail and the checks of what comes out of it, the cache, the
 settings, the comments of PDFs and documents, the text selection, the zoom, the index sheet, the Dolphin
 shortcut and its watch (with stand-ins, so that no test sends anything on
-the real session bus), the package, the release script and the signing
+the real session bus), the install from a checkout, the package, the release script and the signing
 of a release (with a key made in the test).  The tests of
 LibreOffice run only where it is installed.
 
@@ -310,5 +348,5 @@ offscreen.  The diagnosis of the lost Dolphin shortcut was made by reading
 Dolphin's source, and the watch was tried against a running Dolphin
 without closing it.  The HTML view was checked with screenshots of the
 real screen, since a picture drawn by Qt can show a page that the
-screen does not.  The repository has 108 files and around 25,500 lines,
-of which about 8,400 are tests.
+screen does not.  The repository has 109 files and around 26,100 lines,
+of which about 8,700 are tests.

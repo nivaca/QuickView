@@ -8,7 +8,7 @@ fork of the QuickView app by Mustapha Alioglou, under the same license.
 QuickView contains no third-party code: nothing is copied into this
 repository, and nothing is bundled in its packages. Everything below is
 used from the system, as the RPM's dependencies or as programs found at run
-time. The one exception is `install.sh`, which installs PySide6 and Pygments
+time. The one exception is `install.py`, which installs PySide6 and Pygments
 from PyPI into a private virtualenv when the system has no usable copy;
 those are the same projects, under the same licenses.
 

@@ -142,7 +142,7 @@ done
 
 # And a Zip bundle of the same files as the source tarball, under
 # quickview-VERSION/: unzipped, it is a checkout without git, for
-# ./install.sh on any distribution. File modes are kept, so the scripts
+# ./install.py on any distribution. File modes are kept, so the scripts
 # stay executable. It goes to build/release/, replacing the older bundles
 # there; packaging/release.py copies it to dist/ once it is published.
 RELEASE="$DIR/build/release"

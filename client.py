@@ -10,7 +10,7 @@
 """Fallback fast path for QuickView: hand the file path to the daemon.
 
 The compiled client.rs does this in under a millisecond and is what
-install.sh puts on the fast path; this is what runs when no Rust
+install.py puts on the fast path; this is what runs when no Rust
 toolchain was available at install time. Pure stdlib — no Qt import — so
 it still costs tens of milliseconds rather than a Qt startup. Exits 0 if a
 daemon accepted the paths, 1 otherwise (the launcher then falls back to
