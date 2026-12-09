@@ -14,7 +14,7 @@
 %global debug_package %{nil}
 
 Name:           quickview
-Version:        1.2.0
+Version:        1.2.1
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -161,6 +161,17 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Wed Dec 09 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.1-1
+- The release script (packaging/release.py) makes the tag with
+  nicolasvaughan@proton.me, the address of the signing key, as the
+  tagger's, so that GitHub shows the tag as verified; the commits keep
+  their own address
+- The install scripts are in Python: install.py and uninstall.py take
+  the place of install.sh and uninstall.sh, with the same options
+  (--pip-qt, and --purge to remove the settings and .venv too), the same
+  messages and the same files written, so a checkout installed with the
+  old scripts is updated or removed by the new ones
+
 * Fri Dec 04 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.0-1
 - Comments in text documents
 - One setting for the comments
