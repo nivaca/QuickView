@@ -246,7 +246,7 @@ class Signing(unittest.TestCase):
     def test_the_tag_is_signed_and_checked(self):
         make, check = release.tag_commands(FPR, "0.1.3")
         # El correo de quien etiqueta es el de la clave (GitHub la verifica así)
-        self.assertEqual(make[:3], ["git", "-c", "user.email=nicolasvaughan@proton.me"])
+        self.assertEqual(make[:3], ["git", "-c", "user.email=nivaca@fastmail.com"])
         self.assertEqual(make[3:7], ["tag", "--sign", "--local-user", FPR])
         self.assertEqual(make[-1], "v0.1.3")
         self.assertEqual(check, ["git", "tag", "--verify", "v0.1.3"])
