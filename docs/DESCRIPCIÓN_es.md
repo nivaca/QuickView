@@ -1,4 +1,4 @@
-# QuickView 1.1.1: descripción
+# QuickView 1.2.1: descripción
 
 ## Análisis
 
