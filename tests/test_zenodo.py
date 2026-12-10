@@ -468,5 +468,61 @@ class ZenodoTest(unittest.TestCase):
         self.assertEqual(state["calls"], [])
 
 
+class Recorder(BaseHTTPRequestHandler):
+    """Notes (path, Authorization) of each request; the paths in REDIRECTS are sent elsewhere."""
+
+    def do_GET(self):
+        self.server.seen.append((self.path, self.headers.get("Authorization")))
+        if self.path in self.server.redirects:
+            self.send_response(302)
+            self.send_header("Location", self.server.redirects[self.path])
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"{}")
+
+    def do_PUT(self):
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        self.do_GET()
+
+    def log_message(self, *args):
+        pass
+
+
+class TokenTest(unittest.TestCase):
+    """The token goes only to Zenodo: not to a URL of another host taken from an answer, nor through a redirect
+    that leaves, nor over plain http (but to this computer, for the tests)."""
+
+    def server(self, redirects: dict | None = None):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Recorder)
+        server.seen, server.redirects = [], redirects or {}
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return server
+
+    def test_the_token_stays_home(self):
+        spec = importlib.util.spec_from_file_location("zenodo_token", TOOL)
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        away = self.server()
+        away_url = f"http://127.0.0.1:{away.server_port}"
+        home = self.server({"/api/go": f"{away_url}/stolen", "/api/stay": "/api/ok"})
+        zenodo = tool.Zenodo(f"http://127.0.0.1:{home.server_port}", "secret")
+        zenodo.call("GET", "stay")
+        self.assertEqual(home.seen, [("/api/stay", "Bearer secret"), ("/api/ok", "Bearer secret")])
+        zenodo.call("GET", "go")
+        zenodo.call("PUT", f"{away_url}/bucket/file", data=b"", size=0)
+        self.assertEqual(away.seen, [("/stolen", None), ("/bucket/file", None)])
+        base = "https://zenodo.org"
+        self.assertTrue(tool.at_home("https://zenodo.org/api/files/abc/x.tar.gz", base))
+        for url in ("http://zenodo.org/api/", "https://zenodo.org.evil.example/", "https://sandbox.zenodo.org/",
+                    "https://zenodo.org:444/", "https://evil.example/zenodo.org"):
+            self.assertFalse(tool.at_home(url, base), url)
+
+
 if __name__ == "__main__":
     unittest.main()

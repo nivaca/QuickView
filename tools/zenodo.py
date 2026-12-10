@@ -623,17 +623,51 @@ def record_fields(record: dict, extra: dict) -> dict:
     return {k: record[k] for k in ("access", "files", "metadata", "custom_fields", "pids") if k in record}
 
 
+def at_home(url: str, base: str) -> bool:
+    """Whether URL may carry the token: https (plain http only on this computer, for the tests) and the same
+    host and port as BASE, Zenodo's own."""
+    there, home = urllib.parse.urlsplit(url), urllib.parse.urlsplit(base)
+    if there.scheme != home.scheme or (there.hostname or "").lower() != (home.hostname or "").lower():
+        return False
+    try:
+        if there.port != home.port:
+            return False
+    except ValueError:
+        return False  # (un puerto que no es un número)
+    return there.scheme == "https" or (there.scheme == "http" and there.hostname in ("127.0.0.1", "localhost"))
+
+
+class _TokenStaysHome(urllib.request.HTTPRedirectHandler):
+    """Follows redirects, but drops the Authorization header when one leads away from Zenodo's host."""
+
+    def __init__(self, base: str):
+        super().__init__()
+        self.base = base
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        # urllib copia las cabeceras a la petición nueva: el token, solo si sigue en Zenodo
+        if new is not None and not at_home(new.full_url, self.base):
+            new.remove_header("Authorization")
+        return new
+
+
 class Zenodo:
     """The few calls of Zenodo's deposit API that a draft needs (https://developers.zenodo.org/)."""
 
     def __init__(self, base: str, token: str):
         self.base, self.token = base.rstrip("/"), token
+        self.opener = urllib.request.build_opener(_TokenStaysHome(self.base))
 
     def call(self, method: str, url: str, body: dict | None = None, data=None, size: int | None = None,
              accept: str = "application/json"):
-        if not url.startswith("http"):
+        # (las URL enteras vienen de las respuestas: el bucket, los links del depósito)
+        if not url.startswith(("https://", "http://")):
             url = f"{self.base}/api/{url}"
-        headers = {"Authorization": f"Bearer {self.token}", "Accept": accept}
+        headers = {"Accept": accept}
+        # El token va solo a Zenodo, por https; a otro servidor, nunca
+        if at_home(url, self.base):
+            headers["Authorization"] = f"Bearer {self.token}"
         if body is not None:
             data = json.dumps(body).encode()
             headers["Content-Type"] = "application/json"
@@ -642,7 +676,7 @@ class Zenodo:
             headers["Content-Length"] = str(size)
         request = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
-            with urllib.request.urlopen(request, timeout=600) as response:
+            with self.opener.open(request, timeout=600) as response:
                 text = response.read().decode()
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:1000]
