@@ -14,7 +14,7 @@
 %global debug_package %{nil}
 
 Name:           quickview
-Version:        1.2.1
+Version:        1.2.2
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -161,6 +161,9 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Thu Dec 10 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.2-1
+- The settings window remembers its tab
+
 * Wed Dec 09 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.1-1
 - The release script (packaging/release.py) makes the tag with
   nicolasvaughan@proton.me, the address of the signing key, as the

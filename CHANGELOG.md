@@ -6,7 +6,7 @@ tags, are dated.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
-## Unreleased
+## 1.2.2 — 2026-12-10
 
 ### Changed
 
