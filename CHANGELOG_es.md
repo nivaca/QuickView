@@ -8,6 +8,16 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 
 ## Sin publicar
 
+### Cambios
+
+- **La ventana de ajustes recuerda su pestaña.** Se abre en la pestaña en
+  que se cerró, se haya cerrado como se haya cerrado (OK, Cancel, Esc o el
+  botón de la barra de título). La pestaña se guarda en
+  `~/.config/quickview/.settings-tab`, junto al archivo de ajustes pero no
+  en él.
+
+## 1.2.1 — 2026-12-09
+
 - El guion de publicación (`packaging/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits

@@ -360,5 +360,68 @@ class PdfComments(TempConfig):
         self.assertNotIn("pdf_annotations", text)
 
 
+
+class RememberedTab(TempConfig):
+    """The window opens on the tab it was closed on, however it was closed."""
+
+    def tab(self, dialog) -> str:
+        return dialog.tabs.currentWidget().objectName()
+
+    def test_first_tab_the_first_time(self):
+        self.assertEqual(self.tab(settings_dialog.SettingsDialog(self.path)),
+                         "appearance")
+
+    def test_reopens_on_the_tab_it_was_closed_on(self):
+        # Cancel or Esc, OK, and the title bar's close button, which Qt
+        # handles only on a window that is shown.
+        for close in ("reject", "accept", "close"):
+            with self.subTest(close=close):
+                dialog = settings_dialog.SettingsDialog(self.path)
+                dialog.show()
+                dialog.tabs.setCurrentIndex(2)
+                getattr(dialog, close)()
+                self.assertEqual(
+                    self.tab(settings_dialog.SettingsDialog(self.path)),
+                    "previews")
+                # Y otra vez, en otra pestaña.
+                dialog = settings_dialog.SettingsDialog(self.path)
+                dialog.show()
+                dialog.tabs.setCurrentIndex(3)
+                getattr(dialog, close)()
+                self.assertEqual(
+                    self.tab(settings_dialog.SettingsDialog(self.path)),
+                    "background")
+
+    def test_kept_apart_from_the_settings(self):
+        dialog = settings_dialog.SettingsDialog(self.path)
+        dialog.tabs.setCurrentIndex(1)
+        dialog.accept()
+        # The settings file gets no line for it, under any name.
+        self.assertEqual(config.load(self.path), dialog.values())
+        self.assertNotRegex(self.read(), r"(?m)^\s*\w*tab\w*\s*=")
+        with open(os.path.join(self.tmp.name, settings_dialog.TAB_FILE)) as fh:
+            self.assertEqual(fh.read(), "fonts\n")
+
+    def test_an_unknown_or_broken_file_opens_the_first_tab(self):
+        tab_file = os.path.join(self.tmp.name, settings_dialog.TAB_FILE)
+        for data in (b"no-such-tab\n", b"\xff\xfe\x00", b""):
+            with self.subTest(data=data):
+                with open(tab_file, "wb") as fh:
+                    fh.write(data)
+                self.assertEqual(
+                    self.tab(settings_dialog.SettingsDialog(self.path)),
+                    "appearance")
+
+    def test_closing_works_where_it_cannot_be_saved(self):
+        # Una carpeta que no existe: guardar falla, pero la ventana se cierra.
+        path = os.path.join(self.tmp.name, "missing", "quickview.conf")
+        dialog = settings_dialog.SettingsDialog(path)
+        dialog.tabs.setCurrentIndex(4)
+        dialog.reject()
+        self.assertEqual(dialog.result(), 0)
+        self.assertEqual(self.tab(settings_dialog.SettingsDialog(path)),
+                         "appearance")
+
+
 if __name__ == "__main__":
     unittest.main()

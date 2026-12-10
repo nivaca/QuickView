@@ -135,6 +135,11 @@ class FontField(QWidget):
         self.missing.setVisible(absent)
 
 
+# El archivo, junto al de la configuración, donde la ventana recuerda en qué
+# pestaña se cerró. No es un ajuste: no va en quickview.conf.
+TAB_FILE = ".settings-tab"
+
+
 class SettingsDialog(QDialog):
     def __init__(self, path: str = config.CONFIG_FILE, parent=None,
                  environ=os.environ):
@@ -145,11 +150,20 @@ class SettingsDialog(QDialog):
         self._fields = {}  # name -> (get, set)
 
         tabs = QTabWidget()
-        tabs.addTab(self._appearance_tab(), "Appearance")
-        tabs.addTab(self._fonts_tab(), "Fonts")
-        tabs.addTab(self._previews_tab(), "Previews")
-        tabs.addTab(self._daemon_tab(), "Background")
-        tabs.addTab(self._cache_tab(), "Cache && logs")
+        # Cada pestaña lleva un nombre fijo, el que se guarda al cerrar: así
+        # una pestaña nueva o un cambio de orden no abre la que no era.
+        for key, page, label in (
+                ("appearance", self._appearance_tab(), "Appearance"),
+                ("fonts", self._fonts_tab(), "Fonts"),
+                ("previews", self._previews_tab(), "Previews"),
+                ("background", self._daemon_tab(), "Background"),
+                ("cache", self._cache_tab(), "Cache && logs")):
+            page.setObjectName(key)
+            tabs.addTab(page, label)
+        self.tabs = tabs
+        # The window opens where it was closed last time.
+        self._tab_file = os.path.join(os.path.dirname(path), TAB_FILE)
+        self._restore_tab()
 
         self.status = QLabel("")
         self.status.setWordWrap(True)
@@ -189,6 +203,33 @@ class SettingsDialog(QDialog):
         lay.addWidget(buttons)
 
         self.set_values(config.load(path))
+
+    # -------------------------------------------------------------- tab
+    def _restore_tab(self):
+        """Open on the tab saved at the last close; the first one when there
+        is none, or it names a tab that no longer exists."""
+        try:
+            with open(self._tab_file, encoding="utf-8") as fh:
+                key = fh.read(64).strip()
+        except (OSError, UnicodeDecodeError):
+            return
+        for i in range(self.tabs.count()):
+            if self.tabs.widget(i).objectName() == key:
+                self.tabs.setCurrentIndex(i)
+                return
+
+    def _save_tab(self):
+        # Un fallo al guardarla no debe impedir que la ventana se cierre.
+        try:
+            with open(self._tab_file, "w", encoding="utf-8") as fh:
+                fh.write(self.tabs.currentWidget().objectName() + "\n")
+        except OSError:
+            pass
+
+    def done(self, result):
+        # OK, Cancel, Esc and the title bar's close button all end here.
+        self._save_tab()
+        super().done(result)
 
     # ------------------------------------------------------------ fields
     def _bind(self, name, get, put):

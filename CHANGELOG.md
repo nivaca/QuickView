@@ -6,6 +6,15 @@ tags, are dated.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Unreleased
+
+### Changed
+
+- **The settings window remembers its tab.** It opens on the tab it was
+  closed on, however it was closed (OK, Cancel, Esc or the title bar's
+  button). The tab is kept in `~/.config/quickview/.settings-tab`, next to
+  the settings file but not in it.
+
 ## 1.2.1 — 2026-12-09
 
 - The release script (`packaging/release.py`) makes the tag with

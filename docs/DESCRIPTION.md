@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in fourteen stages.
+explain how it was made, in fifteen stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -328,10 +328,25 @@ stand-ins were the same too, except for the name of the script in two
 messages.  The new tests check the same files without running any
 command.
 
+15. The settings window remembers its tab
+-----------------------------------------
+
+The settings window always opened on its first tab, Appearance, even
+when I had closed it on another a moment before.  Now it opens on the tab
+it was closed on.  Every way of closing it (OK, Cancel, Esc, the button
+of the title bar) passes through the dialog's `done()`, so the tab is
+saved there.  It is saved by a fixed name and not by its position, so
+that a new tab or a change of order does not open the wrong one, and it
+goes in a file of its own, `.settings-tab`, next to the settings file
+and the window's lock file: it is the state of a window, not a setting,
+and it has no place in `quickview.conf`.  A file that names no tab, or
+that cannot be read or written, leaves the window on its first tab and
+never keeps it from closing.
+
 Testing
 -------
 
-There are 566 automatic tests, in 36 files, which run without a display
+There are 571 automatic tests, in 36 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some thirteen seconds.  They cover the routing of each kind of file, the
@@ -349,4 +364,4 @@ Dolphin's source, and the watch was tried against a running Dolphin
 without closing it.  The HTML view was checked with screenshots of the
 real screen, since a picture drawn by Qt can show a page that the
 screen does not.  The repository has 109 files and around 26,100 lines,
-of which about 8,700 are tests.
+of which about 8,800 are tests.

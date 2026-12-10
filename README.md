@@ -543,7 +543,7 @@ quickview --settings
 ```
 
 Its **About** button shows the installed version, the authors and the
-licence.
+licence. It opens on the tab it was last closed on.
 
 <p align="center">
   <img src="docs/screenshots/settings.png" width="60%" alt="The settings window on its Fonts tab, under Plasma's Breeze Dark colour scheme">
