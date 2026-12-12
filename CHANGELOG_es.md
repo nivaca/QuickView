@@ -6,7 +6,7 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
-## Sin publicar
+## 1.2.3 — 2026-12-12
 
 ### Añadido
 
