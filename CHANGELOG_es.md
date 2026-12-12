@@ -16,6 +16,13 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   del panel que ya usa esas teclas (las miniaturas de varios archivos, un
   cuadro de texto con el foco) las conserva.
 
+### Correcciones
+
+- `./install.py` se detenía con «Failed to enable unit … is masked»
+  cuando el vigía de Dolphin (`quickview-dolphin-watch.service`) estaba
+  enmascarado a mano. Ahora deja así el vigía enmascarado, lo dice y
+  termina la instalación; `./uninstall.py` tampoco quita ya la máscara.
+
 ## 1.2.2 — 2026-12-10
 
 ### Cambios

@@ -183,6 +183,41 @@ class Files(Work):
         self.assertEqual(sorted(p.name for p in conf.parent.iterdir()), ["quickview.conf"])
 
 
+class MaskedWatch(Work):
+    """A watch masked by hand stays masked, through install and uninstall."""
+
+    def mask(self):
+        self.files["watch"].parent.mkdir(parents=True, exist_ok=True)
+        self.files["watch"].symlink_to("/dev/null")
+
+    def test_install_leaves_it_and_goes_on(self):
+        self.mask()
+        self.install_files()
+        # Nada se escribió a través del enlace, y no se intentó activarla.
+        self.assertEqual(os.readlink(self.files["watch"]), "/dev/null")
+        systemctl = [c[1:] for c in self.calls if c[0] == "systemctl"]
+        self.assertNotIn(["--user", "enable", "quickview-dolphin-watch.service"], systemctl)
+        self.assertNotIn(["--user", "restart", "quickview-dolphin-watch.service"], systemctl)
+        self.assertIn("quickview-dolphin-watch.service is masked", self.out.getvalue())
+        # the rest of the install still ran
+        self.assertIn(["--user", "restart", "quickview.socket"], systemctl)
+        self.assertTrue(self.files["socket"].exists())
+
+    def test_uninstall_keeps_the_mask(self):
+        self.mask()
+        self.install_files()
+        with self.with_systemd():
+            uninstall.main([])
+        self.assertEqual(os.readlink(self.files["watch"]), "/dev/null")
+        self.assertFalse(self.files["socket"].exists())
+
+    def test_a_link_elsewhere_is_not_a_mask(self):
+        self.assertFalse(install.masked(self.home / "nothing"))
+        other = self.home / "unit"
+        other.symlink_to(self.home / "target")
+        self.assertFalse(install.masked(other))
+
+
 class Uninstall(Work):
     def setUp(self):
         super().setUp()

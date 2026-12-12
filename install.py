@@ -402,6 +402,15 @@ def link_launcher(files: dict[str, Path]) -> None:
     link.symlink_to(f"{DIR}/bin/quickview")
 
 
+def masked(unit: Path) -> bool:
+    """Whether the unit was masked (`systemctl --user mask`): a link to
+    /dev/null in its place. A choice made by hand, kept as it is."""
+    try:
+        return unit.is_symlink() and os.readlink(unit) == "/dev/null"
+    except OSError:
+        return False
+
+
 def write_units(files: dict[str, Path]) -> None:
     """Las mismas unidades que instala el RPM (packaging/), con esta carpeta."""
     templates = Path(DIR, "packaging")
@@ -411,6 +420,10 @@ def write_units(files: dict[str, Path]) -> None:
             ("watch", "quickview-dolphin-watch.service.in",
              [("@PYTHON@", unit_py), ("@APPDIR@", unit_dir)]))
     for key, name, pairs in jobs:
+        # Una unidad enmascarada se deja: escribir en el enlace iría a
+        # /dev/null, y quitarlo la desenmascararía.
+        if masked(files[key]):
+            continue
         text = (templates / name).read_text(encoding="utf-8")
         files[key].write_text(fill(text, pairs), encoding="utf-8")
 
@@ -447,8 +460,14 @@ def daemon(files: dict[str, Path]) -> None:
         # is, and a changed unit would wait until the next login
         must(["systemctl", "--user", "restart", "quickview.socket"])
         # el vigía de Dolphin (dolphin_watch.py), para esta sesión y la próxima
-        must(["systemctl", "--user", "enable", "quickview-dolphin-watch.service"])
-        run(["systemctl", "--user", "restart", "quickview-dolphin-watch.service"])
+        if masked(files["watch"]):
+            # systemctl refuses to enable a masked unit; that is not a failure
+            print("quickview-dolphin-watch.service is masked: left as it is "
+                  "(systemctl --user unmask quickview-dolphin-watch.service "
+                  "turns it back on)")
+        else:
+            must(["systemctl", "--user", "enable", "quickview-dolphin-watch.service"])
+            run(["systemctl", "--user", "restart", "quickview-dolphin-watch.service"])
     else:
         write_autostart(files)
         # arrancarlo ya si no corre; setsid lo separa de esta terminal
@@ -491,7 +510,9 @@ def stop_and_remove_units(files: dict[str, Path]) -> None:
         for unit in UNITS:
             run(["systemctl", "--user", "disable", "--now", unit], quiet_err=True)
         for key in ("socket", "service", "watch"):
-            files[key].unlink(missing_ok=True)
+            # La máscara no es nuestra: se queda.
+            if not masked(files[key]):
+                files[key].unlink(missing_ok=True)
         run(["systemctl", "--user", "daemon-reload"], quiet_err=True)
     # la entrada de autoarranque, de las instalaciones sin systemd
     files["autostart"].unlink(missing_ok=True)

@@ -16,6 +16,13 @@ tags, are dated.
   (the thumbnails of several files, a text box with the focus) keeps
   them.
 
+### Fixed
+
+- `./install.py` stopped with "Failed to enable unit … is masked" when
+  the Dolphin watch (`quickview-dolphin-watch.service`) had been masked
+  by hand. It now leaves a masked watch as it is, says so, and finishes
+  the install; `./uninstall.py` no longer removes the mask either.
+
 ## 1.2.2 — 2026-12-10
 
 ### Changed

@@ -328,6 +328,14 @@ stand-ins were the same too, except for the name of the script in two
 messages.  The new tests check the same files without running any
 command.
 
+One case came later, on my own computer.  I had masked the Dolphin watch
+there, as it was of no use while I waited for a Dolphin with the fix,
+and `install.py` stopped when `systemctl` refused to enable it.  A
+masked unit is a link to `/dev/null` in place of the unit file, so the
+script was also writing the unit into nothing, and the uninstaller,
+which deletes the file, would have removed the mask.  Both now see the
+link and leave it, and the install says so and goes on.
+
 15. The settings window remembers its tab
 -----------------------------------------
 
@@ -362,7 +370,7 @@ keys for their own use, and so does a text box that has the focus.
 Testing
 -------
 
-There are 582 automatic tests, in 37 files, which run without a display
+There are 585 automatic tests, in 37 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some thirteen seconds.  They cover the routing of each kind of file, the
