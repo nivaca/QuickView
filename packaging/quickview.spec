@@ -14,7 +14,7 @@
 %global debug_package %{nil}
 
 Name:           quickview
-Version:        1.2.2
+Version:        1.2.3
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -161,6 +161,12 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Sat Dec 12 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.3-1
+- Page Down and Page Up scroll the document
+- ./install.py stopped with "Failed to enable unit … is masked" when the
+  Dolphin watch (quickview-dolphin-watch.service) had been masked by
+  hand
+
 * Thu Dec 10 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.2-1
 - The settings window remembers its tab
 
