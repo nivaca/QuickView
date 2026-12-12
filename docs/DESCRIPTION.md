@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in fifteen stages.
+explain how it was made, in sixteen stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -343,10 +343,26 @@ and it has no place in `quickview.conf`.  A file that names no tab, or
 that cannot be read or written, leaves the window on its first tab and
 never keeps it from closing.
 
+16. Page Down and Page Up
+------------------------
+
+A long document could only be scrolled with the mouse.  The page column
+of a PDF is a scroll area, which knows Page Down, but when the panel
+opens the keyboard's focus is on its close button, and the key went
+nowhere.  Now the panel takes Page Down and Page Up itself, when no
+part of it uses them, and moves the document by one
+screen, the same step as the scroll area's own.  The page column comes
+first, because the contents sidebar beside it is also a scroll area and
+must not be the one that moves; then any other view with a scroll bar
+(text, code, a sheet).  A web page keeps its JavaScript off, so it
+cannot be scrolled from outside by a script: it gets the key itself, as
+if it had been typed there.  The thumbnails of several files keep these
+keys for their own use, and so does a text box that has the focus.
+
 Testing
 -------
 
-There are 571 automatic tests, in 36 files, which run without a display
+There are 582 automatic tests, in 37 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some thirteen seconds.  They cover the routing of each kind of file, the
@@ -363,5 +379,5 @@ offscreen.  The diagnosis of the lost Dolphin shortcut was made by reading
 Dolphin's source, and the watch was tried against a running Dolphin
 without closing it.  The HTML view was checked with screenshots of the
 real screen, since a picture drawn by Qt can show a page that the
-screen does not.  The repository has 109 files and around 26,100 lines,
-of which about 8,800 are tests.
+screen does not.  The repository has 110 files and around 26,300 lines,
+of which about 9,000 are tests.

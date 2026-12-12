@@ -26,10 +26,10 @@ from PySide6.QtCore import (
     Qt, QPoint, QSize, QTimer,
 )
 from PySide6.QtGui import (
-    QImage, QPixmap, QColor,
+    QImage, QKeyEvent, QPixmap, QColor,
 )
 from PySide6.QtWidgets import (
-    QFrame, QHBoxLayout,
+    QAbstractScrollArea, QAbstractSlider, QApplication, QFrame, QHBoxLayout,
     QHeaderView, QLabel, QLineEdit, QPushButton,
     QScrollArea, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -655,6 +655,41 @@ class DocumentViewMixin:
         top += max(0, min(round(offset * label_zoom(label)), label.height() - 1))
         bar = self._page_scroll.verticalScrollBar()
         bar.setValue(max(0, top - 14))  # 14 = the column's top margin
+
+    def scroll_by_page(self, step: int) -> bool:
+        """Scroll the document shown by one screen: down when step > 0, up
+        otherwise (Page Down and Page Up). False when nothing scrolls."""
+        # Lo que se ve: la columna de páginas, o el widget actual del panel.
+        shown = self.content.currentWidget()
+        if shown is None or not shown.isVisible():
+            return False
+        # A web page (HTML) scrolls itself: it gets the key as if typed into
+        # it, since its JavaScript is off.
+        proxy = shown.focusProxy()
+        if type(shown).__name__ == "QWebEngineView" and proxy is not None:
+            key = Qt.Key.Key_PageDown if step > 0 else Qt.Key.Key_PageUp
+            for kind in (QKeyEvent.Type.KeyPress, QKeyEvent.Type.KeyRelease):
+                QApplication.sendEvent(
+                    proxy, QKeyEvent(kind, key, Qt.KeyboardModifier.NoModifier))
+            return True
+        # Primero la columna de páginas (PDF, documentos, libros, Markdown):
+        # el índice lateral también es un área con barra, pero no es el
+        # documento.
+        areas = []
+        if self._page_scroll is not None:
+            areas.append(self._page_scroll)
+        if isinstance(shown, QAbstractScrollArea):
+            areas.append(shown)
+        areas += shown.findChildren(QAbstractScrollArea)
+        for area in areas:
+            bar = area.verticalScrollBar()
+            if area.isVisible() and bar.maximum() > bar.minimum():
+                # The same step as the area's own Page Down: one viewport.
+                bar.triggerAction(
+                    QAbstractSlider.SliderAction.SliderPageStepAdd if step > 0
+                    else QAbstractSlider.SliderAction.SliderPageStepSub)
+                return True
+        return False
 
     def _size_page_view(self):
         """Size the panel for the page column, plus the sidebar if open."""

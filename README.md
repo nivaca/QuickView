@@ -153,6 +153,7 @@ jail like any preview; other files show their type's icon.
 | ← / →           | Previous / next file — pages through the selection if several files were passed, otherwise folder siblings |
 | Enter           | Open the file in its default application  |
 | Ctrl+Enter      | All the selected files as thumbnails (several files selected), and back |
+| Page Down / Page Up | Scroll the document down / up by one screen — PDFs, office documents, books, Markdown, text, code, sheets and web pages |
 | Ctrl+F          | Find text in a PDF, words or phrases — Enter and Shift+Enter step through matches, Esc closes |
 | Drag / double-click | Select text (also on PDF, Markdown, book and office pages), or one word |
 | Ctrl+A / Ctrl+C | Select all the text / copy the selection   |

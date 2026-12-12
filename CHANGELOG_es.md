@@ -6,6 +6,16 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Sin publicar
+
+### Añadido
+
+- **Re Pág y Av Pág desplazan el documento** una pantalla: las páginas
+  de un PDF, de un documento de oficina, de un libro o de un Markdown, y
+  el texto, el código, las hojas de cálculo y las páginas web. La parte
+  del panel que ya usa esas teclas (las miniaturas de varios archivos, un
+  cuadro de texto con el foco) las conserva.
+
 ## 1.2.2 — 2026-12-10
 
 ### Cambios

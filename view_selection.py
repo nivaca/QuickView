@@ -244,6 +244,16 @@ class TextSelectionMixin:
     def keyPressEvent(self, event):
         # Reached only by keys no child took: the code view's own Ctrl+C
         # and Ctrl+A stay its own.
+        # Re Pág y Av Pág desplazan el documento una pantalla. Un hijo que
+        # ya los use (la lista de miniaturas, un texto con el foco) se queda
+        # con ellos.
+        if (event.key() in (Qt.Key.Key_PageDown, Qt.Key.Key_PageUp)
+                and event.modifiers() in (Qt.KeyboardModifier.NoModifier,
+                                          Qt.KeyboardModifier.KeypadModifier)):
+            if self.scroll_by_page(
+                    +1 if event.key() == Qt.Key.Key_PageDown else -1):
+                event.accept()
+                return
         if self._sel_path is not None:
             if event.matches(QKeySequence.StandardKey.Copy):
                 self.copy_selection()

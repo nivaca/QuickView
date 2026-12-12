@@ -6,6 +6,16 @@ tags, are dated.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Unreleased
+
+### Added
+
+- **Page Down and Page Up scroll the document** by one screen: the pages
+  of a PDF, an office document, a book or Markdown, and text, code,
+  sheets and web pages. A part of the panel that already uses these keys
+  (the thumbnails of several files, a text box with the focus) keeps
+  them.
+
 ## 1.2.2 — 2026-12-10
 
 ### Changed
