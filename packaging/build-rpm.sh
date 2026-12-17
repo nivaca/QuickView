@@ -32,8 +32,8 @@
 # The binary RPM is also copied into dist/, replacing the older ones there.
 # The Zip bundle of the same files as the source tarball goes to
 # build/release/quickview-VERSION.zip, where packaging/release.py signs and
-# publishes it, and then copies it to dist/ (with the source tarball) before
-# deleting build/release/: dist/ keeps the newest .rpm, .zip and .tar.gz.
+# publishes it, and then copies it to dist/ before deleting build/release/:
+# dist/ keeps the newest .rpm and .zip.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"

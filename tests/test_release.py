@@ -199,8 +199,8 @@ class Signing(unittest.TestCase):
         for kept in ("dist", os.path.join("build", "rpm")):
             self.assertNotIn(os.path.join(release.ROOT, kept), release.CLEANED)
 
-    def test_dist_keeps_the_newest_zip_and_source_tarball(self):
-        """dist/ keeps the newest zip and source tarball; the RPM stays."""
+    def test_dist_keeps_the_newest_zip(self):
+        """dist/ keeps the newest zip; the RPM stays, old source tarballs go."""
         with tempfile.TemporaryDirectory() as tmp:
             for made, _ in release.kept("0.2.0", tmp):
                 os.makedirs(os.path.dirname(made), exist_ok=True)
@@ -208,15 +208,21 @@ class Signing(unittest.TestCase):
                     fh.write("new")
             dist = os.path.join(tmp, "dist")
             os.mkdir(dist)
+            # (el código fuente de un depósito de antes también se borra)
             for name in ("quickview-0.1.0.zip", "quickview-0.1.0-source.tar.gz",
-                         "quickview-0.1.0-1.fc45.x86_64.rpm"):
+                         "quickview-0.0.9-source.tar.gz", "quickview-0.1.0-1.fc45.x86_64.rpm",
+                         "notes.txt"):
                 with open(os.path.join(dist, name), "w") as fh:
                     fh.write("old")
             with unittest.mock.patch.object(release, "say"):
                 release.keep_in_dist("0.2.0", tmp)
             self.assertEqual(sorted(os.listdir(dist)), [
-                "quickview-0.1.0-1.fc45.x86_64.rpm",
-                "quickview-0.2.0-source.tar.gz", "quickview-0.2.0.zip"])
+                "notes.txt", "quickview-0.1.0-1.fc45.x86_64.rpm", "quickview-0.2.0.zip"])
+
+    def test_the_zenodo_source_is_not_kept(self):
+        # Solo el zip: el del depósito de Zenodo tiene los mismos archivos
+        self.assertEqual([os.path.basename(made) for made, _ in release.kept("0.2.0", "/x")],
+                         ["quickview-0.2.0.zip"])
 
     def test_dist_copy_needs_the_files(self):
         with tempfile.TemporaryDirectory() as tmp:

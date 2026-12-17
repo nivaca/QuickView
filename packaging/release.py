@@ -47,10 +47,11 @@ y deteniéndose en lo primero que falle:
 7. Salvo con --no-zenodo, sube build/zenodo/ a Zenodo y lo publica, con un DOI
    nuevo (el token de $ZENODO_TOKEN o del llavero); con --zenodo-draft queda
    como borrador, para publicarlo a mano.
-8. Copia a dist/ el zip y el código fuente del depósito
-   (quickview-VERSIÓN-source.tar.gz), en lugar de los de versiones
-   anteriores: dist/ guarda solo eso y el RPM binario, lo último de cada
-   clase. Luego borra build/release/ y build/zenodo/ (los RPM se quedan
+8. Copia a dist/ el zip, en lugar de los de versiones anteriores: dist/
+   guarda solo eso y el RPM binario, lo último de cada clase. El código
+   fuente del depósito (quickview-VERSIÓN-source.zip) no, porque el zip
+   tiene los mismos archivos; un quickview-*-source.tar.gz de antes se
+   borra. Luego borra build/release/ y build/zenodo/ (los RPM se quedan
    también en build/rpm/); GitHub, Copr y Zenodo tienen el resto.
 
 --dry-run hace el paso 1 y escribe lo que escribiría el paso 2, las órdenes
@@ -466,19 +467,25 @@ def copr(version: str, srpm: str):
 def kept(version: str, root: str = ROOT) -> list:
     """What dist/ keeps besides the RPM, the newest of each kind: (file,
     pattern of the older ones)."""
+    # (only the zip: Zenodo's source zip has the same files)
     return [(os.path.join(root, "build", "release", f"quickview-{version}.zip"),
-             "quickview-*.zip"),
-            (os.path.join(root, "build", "zenodo",
-                          f"quickview-{version}-source.tar.gz"),
-             "quickview-*-source.tar.gz")]
+             "quickview-[0-9]*.zip")]
+
+
+# Lo que dist/ guardaba antes y ya no: el código fuente de los depósitos
+NO_LONGER_KEPT = ("quickview-[0-9]*-source.tar.gz",)
 
 
 def keep_in_dist(version: str, root: str = ROOT):
-    """The zip and the source tarball copied to dist/, in place of their
-    older versions there (build-rpm.sh copies the RPM)."""
+    """The zip copied to dist/, in place of its older versions there
+    (build-rpm.sh copies the RPM); old source tarballs there are deleted."""
     # Copias, no movimientos: clean_up() borra build/release/ y build/zenodo/.
     dist = os.path.join(root, "dist")
     os.makedirs(dist, exist_ok=True)
+    for pattern in NO_LONGER_KEPT:
+        for old in glob.glob(os.path.join(dist, pattern)):
+            os.remove(old)
+            say(f"   deleted {os.path.basename(old)} from dist/ (the zip has the same files)")
     for made, pattern in kept(version, root):
         if not os.path.isfile(made):
             raise ReleaseError(f"there is no {os.path.relpath(made, root)}")
@@ -491,10 +498,9 @@ def keep_in_dist(version: str, root: str = ROOT):
 
 
 def clean_up(version: str):
-    """Once all is published, dist/ keeps the binary RPM, the zip and the
-    source tarball (the RPMs stay in build/rpm/ too); GitHub, Copr and
-    Zenodo have the rest."""
-    say("== Keeping the zip and the source tarball in dist/")
+    """Once all is published, dist/ keeps the binary RPM and the zip (the
+    RPMs stay in build/rpm/ too); GitHub, Copr and Zenodo have the rest."""
+    say("== Keeping the zip in dist/")
     keep_in_dist(version)
     say("== Deleting what was published from build/ (only the RPMs stay there)")
     for path in CLEANED:
