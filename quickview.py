@@ -843,6 +843,8 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
 
     def show_message(self, text: str):
         label = QLabel(text)
+        # Messages carry paths and error texts: plain text, not markup.
+        label.setTextFormat(Qt.TextFormat.PlainText)
         label.setAlignment(Qt.AlignCenter)
         label.setWordWrap(True)
         self.content.addWidget(label)

@@ -6,6 +6,16 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Sin publicar
+
+### Correcciones
+
+- **Los nombres de archivo y los títulos de un documento se muestran como
+  texto, nunca como marcado.** El título del panel, sus mensajes y las
+  descripciones emergentes del índice lateral y de las miniaturas tomaban
+  un nombre como `x <img src=…>.txt` por texto enriquecido, y leían y
+  decodificaban la imagen que nombraba, fuera de la jaula.
+
 ## 1.2.3 — 2026-12-12
 
 ### Añadido

@@ -33,6 +33,7 @@ from PySide6.QtWidgets import QListView, QListWidget, QListWidgetItem
 
 from common import image_from_raw, log
 from sandbox import SandboxJob
+from widgets import plain_tooltip
 
 THUMB_PX = 160            # a tile's picture, in logical pixels
 THUMB_DIRS = ("x-large", "large", "xx-large", "normal")
@@ -150,7 +151,7 @@ class IndexSheetMixin:
         mimes = QMimeDatabase()
         for path in self.selection:
             item = QListWidgetItem(os.path.basename(path) or path)
-            item.setToolTip(path)
+            item.setToolTip(plain_tooltip(path))
             # Sized now: the pictures arrive later, and a tile measured
             # before them would keep room for its name alone.
             item.setSizeHint(QSize(TILE[0] - 4, TILE[1] - 4))

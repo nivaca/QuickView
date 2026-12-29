@@ -17,6 +17,8 @@
 # office documents, for the cache key, and the bounds a workbook is held to.
 # renderers imports nothing at module level, so this loads no parser here.
 
+import html
+
 from PySide6.QtCore import (
     Qt, QRect,
 )
@@ -71,6 +73,15 @@ class SeekSlider(QSlider):
             self.setSliderPosition(self._value_at(int(event.position().x())))
             self.sliderMoved.emit(self.value())
         super().mousePressEvent(event)
+
+
+def plain_tooltip(text: str) -> str:
+    """A tooltip that shows TEXT as it is, never as markup.
+
+    Qt guesses whether a tooltip is rich text; a document's own text (a
+    bookmark title, a file name) must not get that guess."""
+    # Escaped, inside <p>: rich text whose content is only literal text.
+    return "<p>" + html.escape(text) + "</p>"
 
 
 def _zoom_painter(painter, overlay):
@@ -167,6 +178,10 @@ class TitleBar(QWidget):
         self.close_btn.clicked.connect(window.close)
 
         self.title = QLabel("")
+        # El título es el nombre del archivo, que elige quien lo hizo: como
+        # texto enriquecido, "<img src=…>" haría leer y decodificar otra
+        # imagen aquí, fuera de la jaula.
+        self.title.setTextFormat(Qt.TextFormat.PlainText)
         self.title.setObjectName("titleLabel")
         self.title.setAlignment(Qt.AlignCenter)
 

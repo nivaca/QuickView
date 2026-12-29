@@ -52,7 +52,7 @@ from sandbox import (
     SandboxJob,
 )
 from widgets import (
-    MatchOverlay,
+    MatchOverlay, plain_tooltip,
 )
 from view_zoom import label_zoom
 
@@ -591,7 +591,8 @@ class DocumentViewMixin:
             item = QTreeWidgetItem(parent) if parent else QTreeWidgetItem(tree)
             item.setText(0, title)
             item.setText(1, str(page + 1))
-            item.setToolTip(0, f"{title}  ·  page {page + 1}")
+            # El título viene del documento: se muestra tal cual.
+            item.setToolTip(0, plain_tooltip(f"{title}  ·  page {page + 1}"))
             item.setForeground(1, QColor(self.theme["text_muted"]))
             item.setTextAlignment(1, Qt.AlignRight | Qt.AlignVCenter)
             try:

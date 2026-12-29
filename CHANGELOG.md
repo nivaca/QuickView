@@ -6,6 +6,16 @@ tags, are dated.
 
 [kac]: https://keepachangelog.com/en/1.1.0/
 
+## Unreleased
+
+### Fixed
+
+- **File names and a document's titles are shown as text, never as
+  markup.** The panel's title, its messages and the tooltips of the
+  contents sidebar and of the thumbnails took a name such as
+  `x <img src=…>.txt` for rich text, and then read and decoded the image
+  it named, outside the jail.
+
 ## 1.2.3 — 2026-12-12
 
 ### Added
