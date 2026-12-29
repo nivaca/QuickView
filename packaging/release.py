@@ -428,12 +428,33 @@ def build(fpr: str, version: str) -> dict:
     return {"paths": found, "files": files}
 
 
+def rpm_signed(output: str) -> bool:
+    """Whether rpmkeys -K says the package's signature checked out.
+
+    Its exit status alone is not enough: an unsigned package, or one with
+    only digests, also exits 0 on some versions of rpm."""
+    lines = [line for line in output.splitlines() if line.strip()]
+    return bool(lines) and all(
+        line.rstrip().endswith(": digests signatures OK") for line in lines)
+
+
+def check_published_copies(dl: str):
+    """The key and SHA256SUMS on GitHub must be the ones made here: checked
+    against themselves alone, a swapped pair would pass."""
+    for name, local in (("RPM-GPG-KEY-quickview", KEY_FILE), ("SHA256SUMS", SUMS)):
+        with open(os.path.join(dl, name), "rb") as got, open(local, "rb") as want:
+            if got.read() != want.read():
+                raise ReleaseError(f"{name} on GitHub is not the one made here")
+        say(f"   {name}: the same as here")
+
+
 def verify_download(version: str, files: dict):
     say("== Checking the published release as a user would")
     with tempfile.TemporaryDirectory() as tmp:
         dl = os.path.join(tmp, "files")
         run(["gh", "release", "download", f"v{version}", "-R", GITHUB_REPO,
              "-D", dl])
+        check_published_copies(dl)
         keyring = os.path.join(tmp, "keyring")
         check = ["--dbpath", keyring, "--define", "_keyring fs",
                  "--define", f"_keyringpath {keyring}/pubkeys/"]
@@ -447,7 +468,8 @@ def verify_download(version: str, files: dict):
             if not name.endswith(".rpm"):
                 say(f"   {name}: checksum matches")
                 continue
-            run(["rpmkeys", *check, "-K", path], capture=True)
+            if not rpm_signed(run(["rpmkeys", *check, "-K", path], capture=True)):
+                raise ReleaseError(f"{name} on GitHub: no valid signature")
             say(f"   {name}: signature OK, checksum matches")
         # Y las firmas aparte, con la clave descargada y nada más.
         signed = [os.path.join(dl, name) for name in files] + \

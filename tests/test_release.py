@@ -303,6 +303,48 @@ class CleanTree(unittest.TestCase):
         self.assertTrue(calls[3].endswith("build-rpm.sh"))
 
 
+class Download(unittest.TestCase):
+    """The check of what GitHub serves, after publishing."""
+
+    def test_rpmkeys_must_say_signatures_ok(self):
+        self.assertTrue(release.rpm_signed("/x/a.rpm: digests signatures OK\n"))
+        self.assertFalse(release.rpm_signed("/x/a.rpm: digests OK\n"))
+        self.assertFalse(release.rpm_signed(""))
+        self.assertFalse(release.rpm_signed(
+            "/x/a.rpm: digests SIGNATURES NOT OK\n"))
+
+    def published_pair(self, key=b"KEY", sums=b"SUMS"):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        here, dl = os.path.join(tmp.name, "here"), os.path.join(tmp.name, "dl")
+        os.makedirs(here), os.makedirs(dl)
+        for folder, k, s in ((here, b"KEY", b"SUMS"), (dl, key, sums)):
+            with open(os.path.join(folder, "RPM-GPG-KEY-quickview"), "wb") as fh:
+                fh.write(k)
+            with open(os.path.join(folder, "SHA256SUMS"), "wb") as fh:
+                fh.write(s)
+        patches = [unittest.mock.patch.object(release, "KEY_FILE",
+                                              os.path.join(here, "RPM-GPG-KEY-quickview")),
+                   unittest.mock.patch.object(release, "SUMS",
+                                              os.path.join(here, "SHA256SUMS")),
+                   unittest.mock.patch.object(release, "say", lambda *_: None)]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        return dl
+
+    def test_the_same_key_and_sums_pass(self):
+        release.check_published_copies(self.published_pair())
+
+    def test_another_key_is_refused(self):
+        with self.assertRaisesRegex(release.ReleaseError, "RPM-GPG-KEY"):
+            release.check_published_copies(self.published_pair(key=b"OTHER"))
+
+    def test_other_sums_are_refused(self):
+        with self.assertRaisesRegex(release.ReleaseError, "SHA256SUMS"):
+            release.check_published_copies(self.published_pair(sums=b"OTHER"))
+
+
 class Versions(unittest.TestCase):
     def test_version_py_matches_the_spec(self):
         import version

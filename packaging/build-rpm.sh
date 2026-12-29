@@ -132,8 +132,13 @@ if [ "$SIGN" = 1 ]; then
     rpmkeys "${check[@]}" --import "$TOP/RPM-GPG-KEY-quickview" ||
         die "the exported key could not be read back"
     for rpm in "${RPMS[@]}"; do
-        rpmkeys "${check[@]}" -K "$rpm" >/dev/null ||
+        # El código de salida no basta: hace falta que diga "signatures OK".
+        out="$(rpmkeys "${check[@]}" -K "$rpm")" ||
             die "$(basename "$rpm") does not verify with the exported key"
+        case "$out" in
+            *": digests signatures OK") ;;
+            *) die "$(basename "$rpm") is not signed: $out" ;;
+        esac
     done
 fi
 

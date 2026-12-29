@@ -56,6 +56,11 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   paquetes firmados distintos de la etiqueta; `build-rpm.sh` rechaza un
   enlace simbólico entre los archivos, cuyo destino habría guardado el
   ZIP.
+- La comprobación de una versión publicada compara la clave pública y el
+  `SHA256SUMS` que sirve GitHub con los hechos aquí, byte a byte, en vez
+  de fiarse de los descargados; `rpmkeys -K` tiene que decir “digests
+  signatures OK”, en `release.py` y en `build-rpm.sh`, no solo salir con
+  0.
 
 ## 1.2.3 — 2026-12-12
 

@@ -52,6 +52,11 @@ tags, are dated.
   written during the tests cannot go into signed packages that differ
   from the tag; `build-rpm.sh` refuses a symbolic link among the files,
   whose target the ZIP would have packed.
+- The check of a published release compares the public key and
+  `SHA256SUMS` that GitHub serves with the ones made here, byte for byte,
+  instead of trusting the downloaded pair; `rpmkeys -K` must say
+  "digests signatures OK", in `release.py` and `build-rpm.sh`, not only
+  exit with 0.
 
 ## 1.2.3 — 2026-12-12
 
