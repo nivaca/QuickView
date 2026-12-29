@@ -230,12 +230,44 @@ def apply_log_level():
     log.setLevel(getattr(logging, SETTINGS["log_level"].upper(), logging.INFO))
 
 
+def private_dir(path: str):
+    """Make PATH, readable by its owner alone, and close it if it was open.
+
+    The cache holds a page image of every document previewed and the log
+    names each one: no other account on the machine may read them."""
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    # makedirs leaves alone a folder that exists: one made by an older
+    # version was 0755.
+    os.chmod(path, 0o700)
+
+
+def open_private(path: str, flags: int = os.O_WRONLY | os.O_CREAT | os.O_APPEND):
+    """A file descriptor for PATH, created 0600; an older one is closed too."""
+    fd = os.open(path, flags | os.O_CLOEXEC, 0o600)
+    os.fchmod(fd, 0o600)
+    return fd
+
+
+class PrivateLogHandler(logging.handlers.RotatingFileHandler):
+    """The log, kept 0600, the file it rotates to included."""
+
+    def _open(self):
+        # Se llama al abrir y tras cada rotación.
+        fd = open_private(self.baseFilename)
+        return os.fdopen(fd, "a", encoding=self.encoding, errors=self.errors)
+
+
 def setup_logging():
-    os.makedirs(DATA_DIR, exist_ok=True)
+    private_dir(DATA_DIR)
     fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
-    file_h = logging.handlers.RotatingFileHandler(
+    file_h = PrivateLogHandler(
         LOG_FILE, maxBytes=LOG_MAX_BYTES, backupCount=1
     )
+    # La copia rotada de una versión anterior pudo quedar legible por todos.
+    try:
+        os.chmod(LOG_FILE + ".1", 0o600)
+    except OSError:
+        pass
     file_h.setFormatter(fmt)
     err_h = logging.StreamHandler()
     err_h.setFormatter(fmt)
@@ -246,7 +278,7 @@ def setup_logging():
     # Native crashes (a segfault inside a Qt decoder, etc.) can't be caught
     # by Python's exception machinery — faulthandler dumps a traceback to
     # crash.log on SIGSEGV/SIGABRT/SIGBUS/SIGFPE/SIGILL before exiting.
-    crash_fh = open(os.path.join(DATA_DIR, "crash.log"), "a")
+    crash_fh = os.fdopen(open_private(os.path.join(DATA_DIR, "crash.log")), "a")
     faulthandler.enable(file=crash_fh, all_threads=True)
     sys.excepthook = lambda *exc: log.critical(
         "unhandled exception", exc_info=exc
@@ -444,15 +476,30 @@ def cache_remove(key: str):
 _unpruned_bytes = -1
 
 
+_cache_dir_done = False
+
+
+def _private_cache_dir():
+    """The cache folder and its parent, 0700; checked once a session."""
+    global _cache_dir_done
+    if _cache_dir_done and os.path.isdir(CACHE_DIR):
+        return
+    private_dir(os.path.dirname(CACHE_DIR))
+    private_dir(CACHE_DIR)
+    _cache_dir_done = True
+
+
 def cache_write(key: str, png: bytes):
     global _unpruned_bytes
     cap = cache_cap_bytes()
     if cap <= 0:
         return  # disk cache turned off in the config file
     try:
-        os.makedirs(CACHE_DIR, exist_ok=True)
+        _private_cache_dir()
         tmp = os.path.join(CACHE_DIR, f".{key}.tmp")
-        with open(tmp, "wb") as fh:
+        # 0600: solo el dueño lee las páginas guardadas.
+        fd = open_private(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
+        with os.fdopen(fd, "wb") as fh:
             fh.write(png)
         os.replace(tmp, os.path.join(CACHE_DIR, key))
     except OSError as exc:

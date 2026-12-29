@@ -24,6 +24,11 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   carpeta con archivos llamados `-platformpluginpath` y semejantes podía
   hacerle cargar un complemento de ahí. `quickview -- ARCHIVO` abre los
   archivos cuyo nombre empieza por `-`.
+- La caché de vistas previas (`~/.cache/quickview`) y los registros
+  (`~/.local/share/quickview`) solo los lee su dueño: carpetas 0700 y
+  archivos 0600, también los que dejó abiertos una versión anterior. Las
+  otras cuentas de la máquina podían leer las imágenes de las páginas de
+  cada documento visto y el registro de sus nombres.
 
 ## 1.2.3 — 2026-12-12
 

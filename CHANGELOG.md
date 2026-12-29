@@ -23,6 +23,11 @@ tags, are dated.
   folder with files named `-platformpluginpath` and the like could make
   it load a plugin from there. `quickview -- FILE` opens files whose names
   start with `-`.
+- The preview cache (`~/.cache/quickview`) and the logs
+  (`~/.local/share/quickview`) are readable by their owner alone: folders
+  0700, files 0600, those an older version left open included. Other
+  accounts on the machine could read the page images of every document
+  previewed and the log of their names.
 
 ## 1.2.3 — 2026-12-12
 
