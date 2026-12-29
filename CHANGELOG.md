@@ -35,6 +35,9 @@ tags, are dated.
 - The HTML preview refuses links of unknown schemes (`smb:`, `mailto:`,
   another program's own) and any navigation to a page that is not local:
   a click in a hostile page used to hand such a link to the desktop.
+- A file rewritten with the same size and its old modification time put
+  back (`touch -d`) no longer shows the previous file's cached preview:
+  the cache key also holds the change time and the inode.
 
 ## 1.2.3 — 2026-12-12
 

@@ -12,6 +12,8 @@
 
 import os
 import sys
+import tempfile
+import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -127,6 +129,25 @@ class CacheKey(unittest.TestCase):
             common.cache_key(__file__, st, 100, 100),
             common.cache_key(__file__, st, 200, 100),
         )
+
+    def test_a_rewrite_with_the_same_size_and_mtime_is_a_new_key(self):
+        # Same path, size and mtime (put back with os.utime, as "touch -d"
+        # does): only the ctime and the inode tell the new file apart.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "a.txt")
+            with open(path, "w") as fh:
+                fh.write("first")
+            old = os.stat(path)
+            time.sleep(0.02)
+            with open(path + ".new", "w") as fh:
+                fh.write("other")
+            os.replace(path + ".new", path)
+            os.utime(path, ns=(old.st_atime_ns, old.st_mtime_ns))
+            new = os.stat(path)
+            self.assertEqual((new.st_size, new.st_mtime_ns),
+                             (old.st_size, old.st_mtime_ns))
+            self.assertNotEqual(common.cache_key(path, old, 1, 1),
+                                common.cache_key(path, new, 1, 1))
 
 
 if __name__ == "__main__":

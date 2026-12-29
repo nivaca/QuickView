@@ -294,7 +294,10 @@ def setup_logging():
 def cache_key(
     path: str, st: os.stat_result, max_w: int, max_h: int, variant: str = ""
 ) -> str:
+    # mtime y tamaño se pueden repetir a mano (touch -d); el ctime no, y
+    # un archivo reemplazado por otro cambia de inodo.
     raw = (f"{CACHE_VERSION}\0{path}\0{st.st_mtime_ns}\0{st.st_size}"
+           f"\0{st.st_ctime_ns}\0{st.st_dev}:{st.st_ino}"
            f"\0{max_w}x{max_h}")
     if variant:  # e.g. "pdf3" — page 3 of a PDF at this width
         raw += f"\0{variant}"

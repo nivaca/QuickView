@@ -37,6 +37,9 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   (`smb:`, `mailto:`, los de otro programa) y toda navegación hacia una
   página que no sea local: un clic en una página hostil le entregaba ese
   enlace al escritorio.
+- Un archivo reescrito con el mismo tamaño y con su fecha de modificación
+  de antes (`touch -d`) ya no muestra la vista previa guardada del
+  anterior: la clave de la caché lleva también el ctime y el inodo.
 
 ## 1.2.3 — 2026-12-12
 
