@@ -33,6 +33,10 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   en `/run/user/UID`, nunca en `/tmp`, donde otra cuenta podía crearlo
   antes y recibir las rutas de los archivos vistos (`ipc.runtime_dir`,
   `install.py`, `client.rs`).
+- La vista previa de HTML rechaza los enlaces de esquemas desconocidos
+  (`smb:`, `mailto:`, los de otro programa) y toda navegación hacia una
+  página que no sea local: un clic en una página hostil le entregaba ese
+  enlace al escritorio.
 
 ## 1.2.3 — 2026-12-12
 

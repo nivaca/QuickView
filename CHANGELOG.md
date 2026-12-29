@@ -32,6 +32,9 @@ tags, are dated.
   is in `/run/user/UID`, never in `/tmp`, where another account could
   create it first and receive the paths of the files previewed
   (`ipc.runtime_dir`, `install.py`, `client.rs`).
+- The HTML preview refuses links of unknown schemes (`smb:`, `mailto:`,
+  another program's own) and any navigation to a page that is not local:
+  a click in a hostile page used to hand such a link to the desktop.
 
 ## 1.2.3 — 2026-12-12
 

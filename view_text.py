@@ -43,6 +43,9 @@ from sandbox import (
     SandboxJob,
 )
 
+# Lo único que carga la vista previa de HTML: archivos locales e incrustados.
+LOCAL_SCHEMES = ("file", "data")
+
 
 class TextViewMixin:
     """Source and plain text, HTML, folders and archives.
@@ -221,16 +224,17 @@ class TextViewMixin:
             self._html_rendered = not self._html_rendered
         self.show_file(path)
 
-    def _show_html_rendered(self, path: str):
+    def html_profile(self):
+        """The web profile of the HTML preview, made on first use: no
+        JavaScript, no plugins, nothing but file: and data: URLs."""
         from PySide6.QtWebEngineCore import (
-            QWebEnginePage, QWebEngineProfile, QWebEngineSettings,
+            QWebEngineProfile, QWebEngineSettings,
             QWebEngineUrlRequestInterceptor,
         )
-        from PySide6.QtWebEngineWidgets import QWebEngineView
 
         class LocalOnlyInterceptor(QWebEngineUrlRequestInterceptor):
             def interceptRequest(self, info):
-                if info.requestUrl().scheme() not in ("file", "data"):
+                if info.requestUrl().scheme() not in LOCAL_SCHEMES:
                     info.block(True)
 
         if self._web_profile is None:
@@ -249,13 +253,31 @@ class TextViewMixin:
                 QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls,
             ):
                 settings.setAttribute(attr, False)
+            # Un enlace smb:, mailto: o de otra aplicación no pasa por el
+            # interceptor: con un clic, Chromium lo daría al escritorio.
+            settings.setUnknownUrlSchemePolicy(
+                QWebEngineSettings.UnknownUrlSchemePolicy
+                .DisallowUnknownUrlSchemes
+            )
+        return self._web_profile
+
+    def _show_html_rendered(self, path: str):
+        from PySide6.QtWebEngineCore import QWebEnginePage
+        from PySide6.QtWebEngineWidgets import QWebEngineView
+
+        class LocalOnlyPage(QWebEnginePage):
+            def acceptNavigationRequest(self, url, kind, main_frame):
+                # Only local pages, whatever the link or the redirect says.
+                return url.scheme() in LOCAL_SCHEMES
+
+        profile = self.html_profile()
 
         # Una página web no se ve bajo un QGraphicsEffect: Qt Quick, que la
         # dibuja, queda fuera de la imagen que el efecto compone, y el panel
         # muestra una página en blanco. Sin sombra mientras se ve.
         self._shadow.setEnabled(False)
         view = QWebEngineView()
-        page = QWebEnginePage(self._web_profile, view)
+        page = LocalOnlyPage(profile, view)
         view.setPage(page)
         view.load(QUrl.fromLocalFile(path))
         self.content.addWidget(view)
