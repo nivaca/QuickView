@@ -33,14 +33,19 @@ use std::time::Duration;
 fn socket_path() -> std::path::PathBuf {
     // XDG_RUNTIME_DIR is stable for the whole session; TMPDIR is not (it
     // may be set in a terminal but not in the systemd unit, or vice versa).
-    let run = env::var_os("XDG_RUNTIME_DIR").unwrap_or_else(|| "/tmp".into());
     // std has no getuid(), and pulling in libc for one number is not worth
     // a dependency: on Linux /proc/self is owned by the calling process's
     // real uid, which is the number ipc.socket_path() formats in.
     let uid = std::fs::metadata("/proc/self")
         .map(|m| std::os::unix::fs::MetadataExt::uid(&m))
         .unwrap_or(0);
-    std::path::PathBuf::from(run).join(format!("quickview-{uid}"))
+    // Como ipc.runtime_dir(): sin la variable (o relativa), /run/user/UID;
+    // nunca /tmp, donde otra cuenta puede crear el enchufe antes.
+    let run = env::var_os("XDG_RUNTIME_DIR")
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| format!("/run/user/{uid}").into());
+    run.join(format!("quickview-{uid}"))
 }
 
 fn run() -> Option<()> {

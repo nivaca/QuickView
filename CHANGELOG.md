@@ -28,6 +28,10 @@ tags, are dated.
   0700, files 0600, those an older version left open included. Other
   accounts on the machine could read the page images of every document
   previewed and the log of their names.
+- Without `XDG_RUNTIME_DIR` (or with a relative one), the daemon's socket
+  is in `/run/user/UID`, never in `/tmp`, where another account could
+  create it first and receive the paths of the files previewed
+  (`ipc.runtime_dir`, `install.py`, `client.rs`).
 
 ## 1.2.3 — 2026-12-12
 

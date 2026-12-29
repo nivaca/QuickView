@@ -124,7 +124,11 @@ def paths(home: Path | None = None) -> dict[str, Path]:
 
 def runtime_socket() -> Path:
     """El enchufe del demonio, que sobrevive a un demonio detenido."""
-    return Path(f"{os.environ.get('XDG_RUNTIME_DIR') or '/tmp'}/quickview-{os.getuid()}")
+    # Lo mismo que ipc.runtime_dir: nunca /tmp, donde otro puede adelantarse.
+    run = os.environ.get("XDG_RUNTIME_DIR", "")
+    if not os.path.isabs(run):
+        run = f"/run/user/{os.getuid()}"
+    return Path(run) / f"quickview-{os.getuid()}"
 
 
 def run(cmd: list[str], *, quiet_err: bool = False, quiet_out: bool = False,

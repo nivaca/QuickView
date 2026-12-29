@@ -10,12 +10,17 @@
 """The client↔daemon wire format. No Qt, so this runs anywhere."""
 
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import ipc
+import install  # noqa: E402
+import ipc  # noqa: E402
 
 
 class RoundTrip(unittest.TestCase):
@@ -77,9 +82,37 @@ class SocketPath(unittest.TestCase):
             ipc.socket_path(), f"/run/user/4242/quickview-{os.getuid()}"
         )
 
-    def test_falls_back_to_tmp(self):
-        os.environ.pop("XDG_RUNTIME_DIR", None)
-        self.assertEqual(ipc.socket_path(), f"/tmp/quickview-{os.getuid()}")
+    def test_falls_back_to_run_user_never_tmp(self):
+        uid = os.getuid()
+        for value in (None, "", "relative/dir"):
+            env = dict(os.environ)
+            env.pop("XDG_RUNTIME_DIR", None)
+            if value is not None:
+                env["XDG_RUNTIME_DIR"] = value
+            with mock.patch.dict(os.environ, env, clear=True):
+                self.assertEqual(ipc.socket_path(),
+                                 f"/run/user/{uid}/quickview-{uid}", value)
+                self.assertEqual(str(install.runtime_socket()),
+                                 f"/run/user/{uid}/quickview-{uid}", value)
+
+    @unittest.skipUnless(shutil.which("rustc"), "rustc is not installed")
+    def test_the_compiled_client_agrees(self):
+        # client.rs, built as install.py builds it, connects where ipc says.
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = os.path.join(tmp, "client")
+            subprocess.run(["rustc", "-O", "--edition", "2021", "-o", exe,
+                            os.path.join(root, "client.rs")], check=True,
+                           capture_output=True)
+            env = {"PATH": os.environ.get("PATH", "/usr/bin")}
+            out = subprocess.run(["strace", "-f", "-e", "trace=connect", exe,
+                                  "x.txt"], env=env, capture_output=True,
+                                 text=True) if shutil.which("strace") else None
+            if out is None:
+                self.skipTest("strace is not installed")
+            uid = os.getuid()
+            self.assertIn(f"/run/user/{uid}/quickview-{uid}", out.stderr)
+            self.assertNotIn("/tmp/quickview", out.stderr)
 
 
 if __name__ == "__main__":

@@ -29,6 +29,10 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   archivos 0600, también los que dejó abiertos una versión anterior. Las
   otras cuentas de la máquina podían leer las imágenes de las páginas de
   cada documento visto y el registro de sus nombres.
+- Sin `XDG_RUNTIME_DIR` (o con una relativa), el enchufe del demonio está
+  en `/run/user/UID`, nunca en `/tmp`, donde otra cuenta podía crearlo
+  antes y recibir las rutas de los archivos vistos (`ipc.runtime_dir`,
+  `install.py`, `client.rs`).
 
 ## 1.2.3 — 2026-12-12
 

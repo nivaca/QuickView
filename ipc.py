@@ -26,11 +26,20 @@ safe side of the wire. The C client never looks at the bytes it forwards.
 import os
 
 
+def runtime_dir() -> str:
+    """XDG_RUNTIME_DIR, or /run/user/UID where it is unset or not absolute.
+
+    Never /tmp: any account can create a name there first, and then be
+    the "daemon" the clients send their paths to."""
+    run = os.environ.get("XDG_RUNTIME_DIR", "")
+    # La carpeta que crea logind, del usuario y 0700, aunque falte la variable.
+    return run if os.path.isabs(run) else f"/run/user/{os.getuid()}"
+
+
 def socket_path() -> str:
     # XDG_RUNTIME_DIR is stable for the whole session; TMPDIR is not (it
     # may be set in a terminal but not in the systemd unit, or vice versa).
-    run = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
-    return os.path.join(run, f"quickview-{os.getuid()}")
+    return os.path.join(runtime_dir(), f"quickview-{os.getuid()}")
 
 
 def encode_request(cwd: str, raw_args: list) -> bytes:
