@@ -19,6 +19,10 @@ tags, are dated.
 - The thumbnail embedded in an office document (`docProps/thumbnail.jpeg`
   and the like) is decoded and encoded again as PNG in the jail, at most
   2048 px a side; the daemon used to decode the document's own bytes.
+- Qt no longer reads options from the command line: `quickview *` in a
+  folder with files named `-platformpluginpath` and the like could make
+  it load a plugin from there. `quickview -- FILE` opens files whose names
+  start with `-`.
 
 ## 1.2.3 — 2026-12-12
 

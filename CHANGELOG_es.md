@@ -20,6 +20,10 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   (`docProps/thumbnail.jpeg` y semejantes) se decodifica y se codifica de
   nuevo como PNG en la jaula, de 2048 px por lado a lo sumo; antes el
   demonio decodificaba los bytes del propio documento.
+- Qt ya no lee opciones de la línea de comandos: `quickview *` en una
+  carpeta con archivos llamados `-platformpluginpath` y semejantes podía
+  hacerle cargar un complemento de ahí. `quickview -- ARCHIVO` abre los
+  archivos cuyo nombre empieza por `-`.
 
 ## 1.2.3 — 2026-12-12
 

@@ -14,6 +14,7 @@ Usage: quickview <file> [file ...]
        quickview --settings     open the settings window
        quickview --daemon       run the daemon (quickview.socket starts it)
        quickview --clear-cache  empty the disk preview cache
+       quickview -- <file> ...  files whose names start with "-"
 
 Keys:
   Space / Esc / Q   close the preview
@@ -974,14 +975,42 @@ def accept_from(listener: socket.socket, handle, parent):
     return notifier
 
 
+OPTIONS = ("--clear-cache", "--daemon", "--settings")
+
+
+def parse_args(args: list):
+    """QuickView's options, and the files: (options, files).
+
+    After "--" every argument is a file, so a file named "--settings" can
+    be opened too."""
+    options, files = set(), []
+    for i, arg in enumerate(args):
+        if arg == "--":
+            files += args[i + 1:]
+            break
+        if arg in OPTIONS:
+            options.add(arg)
+        else:
+            files.append(arg)
+    return options, files
+
+
+def qt_argv(argv: list) -> list:
+    """What Qt gets of the command line: the program's name alone.
+
+    Qt reads options of its own from argv (-platformpluginpath, -plugin,
+    -stylesheet…), and the arguments here are file names, which a shell
+    glob takes from a folder anyone may have filled."""
+    return argv[:1]
+
+
 def main():
-    args = sys.argv[1:]
-    if "--clear-cache" in args:
+    options, args = parse_args(sys.argv[1:])
+    if "--clear-cache" in options:
         clear_cache()
         return 0
-    daemon = "--daemon" in args
-    settings = "--settings" in args
-    args = [a for a in args if a not in ("--daemon", "--settings")]
+    daemon = "--daemon" in options
+    settings = "--settings" in options
 
     paths = [ipc.normalize_arg(raw) for raw in args]
     if not paths and not daemon and not settings:
@@ -1007,7 +1036,8 @@ def main():
     # QtWebEngine (HTML previews) is imported lazily on first use, which Qt
     # only allows if contexts are shareable from the start.
     QGuiApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
-    app = QApplication(sys.argv)
+    # Ni una opción de Qt desde la línea de comandos: son nombres de archivo.
+    app = QApplication(qt_argv(sys.argv))
     if settings:
         # A window of its own, in the desktop's style rather than the
         # panel's pinned Fusion below. It only writes the config file; a
