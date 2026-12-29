@@ -81,5 +81,34 @@ class Options(unittest.TestCase):
         self.assertIn("no secret key matching nobody@example.invalid", out)
 
 
+@unittest.skipUnless(shutil.which("rpmbuild") and shutil.which("rpmspec"),
+                     "rpm-build not installed")
+class Files(unittest.TestCase):
+    """What goes into the packages, in a checkout of its own."""
+
+    def test_a_symbolic_link_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "repo")
+            os.makedirs(os.path.join(repo, "packaging"))
+            for name in ("build-rpm.sh", "quickview.spec"):
+                shutil.copy2(os.path.join(ROOT, "packaging", name),
+                             os.path.join(repo, "packaging", name))
+            secret = os.path.join(tmp, "outside.txt")
+            with open(secret, "w") as fh:
+                fh.write("not the project's\n")
+            os.symlink(secret, os.path.join(repo, "notes.txt"))
+            git = ["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            subprocess.run([*git, "add", "-A"], check=True)
+            subprocess.run([*git, "commit", "-qm", "x"], check=True)
+            result = subprocess.run(
+                [os.path.join(repo, "packaging", "build-rpm.sh")],
+                capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("notes.txt is a symbolic link", result.stderr)
+            # Stopped before anything was built.
+            self.assertFalse(os.path.exists(os.path.join(repo, "build")))
+
+
 if __name__ == "__main__":
     unittest.main()

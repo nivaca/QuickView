@@ -89,6 +89,14 @@ if [ -n "$(git -C "$DIR" status --porcelain)" ]; then
     echo "note: the tree has uncommitted changes; they go into this build."
 fi
 
+# Un enlace simbólico no se empaqueta: el ZIP guardaría el archivo al que
+# apunta, que puede estar fuera del proyecto, en la máquina que construye.
+while IFS= read -r -d '' f; do
+    if [ -L "$DIR/$f" ]; then
+        die "$f is a symbolic link; packages hold only regular files"
+    fi
+done < <(git -C "$DIR" ls-files -z --cached --others --exclude-standard)
+
 rm -rf "$TOP"
 mkdir -p "$TOP"/{SOURCES,SPECS,BUILD,RPMS,SRPMS}
 # Tracked and new files, as they are on disk, under quickview-VERSION/.

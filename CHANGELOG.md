@@ -47,6 +47,11 @@ tags, are dated.
   UTF-8 gives the defaults instead of an error, and saving from the
   settings window keeps its bytes. An empty `XDG_CONFIG_HOME`,
   `XDG_CACHE_HOME` or `XDG_DATA_HOME` counts as unset.
+- Releases: `packaging/release.py` checks again, right before and right
+  after `build-rpm.sh`, that the tree is clean and at the tag, so a file
+  written during the tests cannot go into signed packages that differ
+  from the tag; `build-rpm.sh` refuses a symbolic link among the files,
+  whose target the ZIP would have packed.
 
 ## 1.2.3 — 2026-12-12
 

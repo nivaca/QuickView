@@ -393,11 +393,28 @@ def sign(fpr: str, paths: list):
     run(sign_command(fpr, paths))
 
 
+def require_clean(version: str, when: str):
+    """The tree must be the tag, and nothing else, WHEN (before or after
+    building): build-rpm.sh packs the files as they are on disk."""
+    # Entre la primera comprobación y la construcción pasan las pruebas, y
+    # Dropbox o un editor pueden escribir en la carpeta mientras tanto.
+    dirty = run(["git", "status", "--porcelain"], capture=True)
+    if dirty:
+        raise ReleaseError(f"the tree changed {when} building; the packages "
+                           f"would not be the tag:\n{dirty}")
+    head = run(["git", "rev-parse", "HEAD"], capture=True)
+    tag = run(["git", "rev-parse", f"v{version}^{{commit}}"], capture=True)
+    if head != tag:
+        raise ReleaseError(f"HEAD is not v{version} {when} building")
+
+
 def build(fpr: str, version: str) -> dict:
     """The signed RPMs (in build/rpm/) and the Zip bundle (in
     build/release/) that build-rpm.sh makes, with their SHA-256s."""
     say("== Building and signing (gpg asks for the key's passphrase)")
+    require_clean(version, "before")
     run([os.path.join(ROOT, "packaging", "build-rpm.sh"), f"--sign={fpr}"])
+    require_clean(version, "after")
     found = sorted(glob.glob(os.path.join(ROOT, "build", "rpm", "RPMS", "*", "*.rpm"))
                    + glob.glob(os.path.join(ROOT, "build", "rpm", "SRPMS", "*.rpm")))
     bundle = os.path.join(OUT, f"quickview-{version}.zip")

@@ -50,6 +50,12 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   UTF-8 da los valores predeterminados en vez de un error, y guardarlo
   desde la ventana de ajustes conserva sus bytes. Un `XDG_CONFIG_HOME`,
   `XDG_CACHE_HOME` o `XDG_DATA_HOME` vacío cuenta como no definido.
+- Versiones: `packaging/release.py` vuelve a comprobar, justo antes y
+  justo después de `build-rpm.sh`, que el árbol esté limpio y en la
+  etiqueta, para que un archivo escrito durante las pruebas no entre en
+  paquetes firmados distintos de la etiqueta; `build-rpm.sh` rechaza un
+  enlace simbólico entre los archivos, cuyo destino habría guardado el
+  ZIP.
 
 ## 1.2.3 — 2026-12-12
 

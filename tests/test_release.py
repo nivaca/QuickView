@@ -258,6 +258,51 @@ class Signing(unittest.TestCase):
         self.assertEqual(check, ["git", "tag", "--verify", "v0.1.3"])
 
 
+class CleanTree(unittest.TestCase):
+    """Packages are made from the tag: the tree is checked around the build."""
+
+    def fake_git(self, status="", head="abc", tag="abc"):
+        def run(cmd, capture=False, check=True, env=None):
+            if cmd[:2] == ["git", "status"]:
+                return status
+            if cmd[:3] == ["git", "rev-parse", "HEAD"]:
+                return head
+            if cmd[:2] == ["git", "rev-parse"]:
+                return tag
+            raise AssertionError(cmd)
+        return unittest.mock.patch.object(release, "run", run)
+
+    def test_a_clean_tree_at_the_tag_passes(self):
+        with self.fake_git():
+            release.require_clean("9.9.9", "before")
+
+    def test_a_file_written_meanwhile_stops_the_release(self):
+        with self.fake_git(status="?? notes (conflicted copy).md"):
+            with self.assertRaisesRegex(release.ReleaseError, "tree changed"):
+                release.require_clean("9.9.9", "after")
+
+    def test_another_commit_stops_the_release(self):
+        with self.fake_git(head="def"):
+            with self.assertRaisesRegex(release.ReleaseError, "HEAD is not"):
+                release.require_clean("9.9.9", "before")
+
+    def test_build_checks_before_and_after(self):
+        calls = []
+        def run(cmd, capture=False, check=True, env=None):
+            calls.append(cmd[0] if cmd[0] != "git" else " ".join(cmd[:2]))
+            if cmd[:2] == ["git", "status"]:
+                return ""
+            if cmd[:2] == ["git", "rev-parse"]:
+                return "abc"
+            raise release.ReleaseError("stop here")  # build-rpm.sh
+        with unittest.mock.patch.object(release, "run", run), \
+                unittest.mock.patch.object(release, "say", lambda *_: None):
+            with self.assertRaises(release.ReleaseError):
+                release.build("FPR", "9.9.9")
+        self.assertEqual(calls[:3], ["git status", "git rev-parse", "git rev-parse"])
+        self.assertTrue(calls[3].endswith("build-rpm.sh"))
+
+
 class Versions(unittest.TestCase):
     def test_version_py_matches_the_spec(self):
         import version
