@@ -164,8 +164,7 @@ PREFETCH_PAGES = 2
 # truncated.
 
 CACHE_DIR = os.path.join(
-    os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")),
-    "quickview", "previews",
+    config.xdg_dir("XDG_CACHE_HOME", "~/.cache"), "quickview", "previews",
 )
 # Every cache key carries this. Entries are keyed on the source file's
 # path, mtime, size and the box it was fitted to — nothing about *how* it
@@ -190,8 +189,7 @@ def mem_cache_bytes() -> int:
 
 
 DATA_DIR = os.path.join(
-    os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")),
-    "quickview",
+    config.xdg_dir("XDG_DATA_HOME", "~/.local/share"), "quickview",
 )
 LOG_FILE = os.path.join(DATA_DIR, "quickview.log")
 LOG_MAX_BYTES = 5 * 1024 * 1024

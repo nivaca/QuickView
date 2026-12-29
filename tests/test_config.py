@@ -32,6 +32,52 @@ class Loading(unittest.TestCase):
         with open(self.path, "w", encoding="utf-8") as fh:
             fh.write(text)
 
+    def test_a_percent_sign_is_just_a_character(self):
+        # ConfigParser's interpolation took "%" for a reference and raised.
+        self.write("[preview]\ncode_style = 100%\npdf_max_pages = 7\n")
+        got = config.load(self.path)
+        self.assertEqual(got["pdf_max_pages"], 7)
+        self.assertEqual(got["code_style"], "100%")
+
+    def test_a_file_that_is_not_utf8_gives_defaults(self):
+        with open(self.path, "wb") as fh:
+            fh.write(b"[preview]\n# caf\xe9\npdf_max_pages = 7\n")
+        self.assertEqual(config.load(self.path),
+                         config.load(os.path.join(self.dir, "none")))
+
+    def test_saving_keeps_bytes_that_are_not_utf8(self):
+        with open(self.path, "wb") as fh:
+            fh.write(b"[preview]\n# caf\xe9\npdf_max_pages = 7\n")
+        config.save({"pdf_max_pages": 9}, self.path)
+        with open(self.path, "rb") as fh:
+            data = fh.read()
+        self.assertIn(b"# caf\xe9\n", data)
+        self.assertIn(b"pdf_max_pages = 9", data)
+
+    def test_empty_or_relative_xdg_folders_are_ignored(self):
+        home = os.path.expanduser("~/.config")
+        for value in ("", "relative", None):
+            saved = os.environ.get("XDG_CONFIG_HOME")
+            if value is None:
+                os.environ.pop("XDG_CONFIG_HOME", None)
+            else:
+                os.environ["XDG_CONFIG_HOME"] = value
+            try:
+                self.assertEqual(config.xdg_dir("XDG_CONFIG_HOME", "~/.config"),
+                                 home, value)
+            finally:
+                if saved is None:
+                    os.environ.pop("XDG_CONFIG_HOME", None)
+                else:
+                    os.environ["XDG_CONFIG_HOME"] = saved
+        os.environ["XDG_CONFIG_HOME"] = self.dir
+        try:
+            self.assertEqual(config.xdg_dir("XDG_CONFIG_HOME", "~/.config"), self.dir)
+        finally:
+            os.environ.pop("XDG_CONFIG_HOME", None)
+            if saved is not None:
+                os.environ["XDG_CONFIG_HOME"] = saved
+
     def test_missing_file_gives_defaults(self):
         self.assertEqual(config.load(self.path)["code_style"], "one-dark")
 

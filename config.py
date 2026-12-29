@@ -31,10 +31,15 @@ only — they belong to the daemon's process, not to the file.
 import configparser
 import os
 
-CONFIG_DIR = os.path.join(
-    os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")),
-    "quickview",
-)
+def xdg_dir(var: str, default: str) -> str:
+    """The XDG folder in VAR, or DEFAULT (under ~) when it is unset, empty
+    or relative, as the XDG spec says to treat it."""
+    value = os.environ.get(var, "")
+    # Vacía, "" daría rutas relativas a la carpeta de trabajo del demonio.
+    return value if os.path.isabs(value) else os.path.expanduser(default)
+
+
+CONFIG_DIR = os.path.join(xdg_dir("XDG_CONFIG_HOME", "~/.config"), "quickview")
 CONFIG_FILE = os.path.join(CONFIG_DIR, "quickview.conf")
 
 # name -> (section, kind, default, env var, minimum, maximum)
@@ -248,11 +253,13 @@ def clean_font_family(name: str) -> str:
 
 def load(path: str = CONFIG_FILE) -> dict:
     """Every setting, resolved. Never raises: bad input falls back."""
-    parsed = configparser.ConfigParser()
+    # Sin interpolación: un "%" en un valor (100%) no es un error.
+    parsed = configparser.ConfigParser(interpolation=None)
     try:
         parsed.read(path, encoding="utf-8")
-    except (OSError, configparser.Error):
-        parsed = configparser.ConfigParser()  # unreadable or malformed
+    except (OSError, ValueError, configparser.Error):
+        # Unreadable, malformed or not UTF-8.
+        parsed = configparser.ConfigParser(interpolation=None)
 
     out = {}
     for name, (section, kind, default, env, low, high) in _SETTINGS.items():
@@ -329,7 +336,8 @@ def save(values: dict, path: str = CONFIG_FILE):
     import re
 
     try:
-        with open(path, encoding="utf-8") as fh:
+        # surrogateescape: bytes that are not UTF-8 go back as they were.
+        with open(path, encoding="utf-8", errors="surrogateescape") as fh:
             lines = fh.read().splitlines()
     except FileNotFoundError:
         lines = DEFAULT_FILE.splitlines()
@@ -373,7 +381,7 @@ def save(values: dict, path: str = CONFIG_FILE):
 
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
+    with open(tmp, "w", encoding="utf-8", errors="surrogateescape") as fh:
         fh.write("\n".join(lines) + "\n")
     os.replace(tmp, path)
 

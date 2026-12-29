@@ -42,6 +42,11 @@ tags, are dated.
   in a file name or in a worker's error is written as `\x0a` and the like
   in `quickview.log` and the journal, so a name cannot add a line of its
   own; bytes that are not UTF-8 are written as `\udcNN`.
+- A `%` in a setting (`reading_font = 100%`) no longer stops the settings,
+  and the daemon with them, from loading; a `quickview.conf` that is not
+  UTF-8 gives the defaults instead of an error, and saving from the
+  settings window keeps its bytes. An empty `XDG_CONFIG_HOME`,
+  `XDG_CACHE_HOME` or `XDG_DATA_HOME` counts as unset.
 
 ## 1.2.3 — 2026-12-12
 

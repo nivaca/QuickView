@@ -45,6 +45,11 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   trabajador se escribe como `\x0a` y semejantes en `quickview.log` y en
   el diario, así que un nombre no puede añadir una línea suya; los bytes
   que no son UTF-8 se escriben como `\udcNN`.
+- Un `%` en un ajuste (`reading_font = 100%`) ya no impide cargar los
+  ajustes, y con ellos el demonio; un `quickview.conf` que no esté en
+  UTF-8 da los valores predeterminados en vez de un error, y guardarlo
+  desde la ventana de ajustes conserva sus bytes. Un `XDG_CONFIG_HOME`,
+  `XDG_CACHE_HOME` o `XDG_DATA_HOME` vacío cuenta como no definido.
 
 ## 1.2.3 — 2026-12-12
 
