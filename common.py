@@ -257,9 +257,34 @@ class PrivateLogHandler(logging.handlers.RotatingFileHandler):
         return os.fdopen(fd, "a", encoding=self.encoding, errors=self.errors)
 
 
+def one_line(text: str) -> str:
+    """TEXT on one line: control characters and undecodable bytes escaped.
+
+    Log messages carry file names, and a newline in one would write a line
+    of its own, made to look like any other."""
+    import unicodedata
+
+    # Los bytes que no eran UTF-8 llegan como sustitutos: \udcNN, legible.
+    text = text.encode("utf-8", "backslashreplace").decode("utf-8")
+    # Control characters (C0, DEL and C1) as \xNN; the tab is harmless.
+    return "".join(
+        f"\\x{ord(c):02x}" if c != "\t" and unicodedata.category(c) == "Cc"
+        else c
+        for c in text
+    )
+
+
+class OneLineFormatter(logging.Formatter):
+    """Messages kept to one line; a traceback below them stays as it is."""
+
+    def formatMessage(self, record):
+        record.message = one_line(record.message)
+        return super().formatMessage(record)
+
+
 def setup_logging():
     private_dir(DATA_DIR)
-    fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+    fmt = OneLineFormatter("%(asctime)s [%(levelname)s] %(message)s")
     file_h = PrivateLogHandler(
         LOG_FILE, maxBytes=LOG_MAX_BYTES, backupCount=1
     )

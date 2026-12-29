@@ -40,6 +40,11 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 - Un archivo reescrito con el mismo tamaño y con su fecha de modificación
   de antes (`touch -d`) ya no muestra la vista previa guardada del
   anterior: la clave de la caché lleva también el ctime y el inodo.
+- Los mensajes del registro ocupan una sola línea: un salto de línea u
+  otro carácter de control en un nombre de archivo o en el error de un
+  trabajador se escribe como `\x0a` y semejantes en `quickview.log` y en
+  el diario, así que un nombre no puede añadir una línea suya; los bytes
+  que no son UTF-8 se escriben como `\udcNN`.
 
 ## 1.2.3 — 2026-12-12
 

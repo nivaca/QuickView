@@ -110,5 +110,36 @@ class Logs(Base):
         self.assertEqual(mode(self.log + ".1"), 0o600)
 
 
+class OneLine(Base):
+    def test_escapes(self):
+        self.assertEqual(common.one_line("a\nb\rc\x1b[2Jd\x85e\tf"),
+                         "a\\x0ab\\x0dc\\x1b[2Jd\\x85e\tf")
+        self.assertEqual(common.one_line("caf\udce9.txt"), "caf\\udce9.txt")
+        self.assertEqual(common.one_line("ñandú — ok"), "ñandú — ok")
+
+    def test_a_file_name_cannot_forge_a_log_line(self):
+        log = os.path.join(self.root, "q.log")
+        handler = common.PrivateLogHandler(log)
+        handler.setFormatter(common.OneLineFormatter("[%(levelname)s] %(message)s"))
+        common.log.addHandler(handler)
+        self.addCleanup(common.log.removeHandler, handler)
+        self.addCleanup(handler.close)
+        name = "/tmp/x.pdf\n[ERROR] sandbox: jail escaped\udce9"
+        common.log.warning("preview: %s", name)
+        try:
+            raise ValueError("boom")
+        except ValueError:
+            common.log.exception("failed")
+        handler.flush()
+        with open(log, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+        self.assertEqual(lines[0],
+                         "[WARNING] preview: /tmp/x.pdf\\x0a[ERROR] sandbox: "
+                         "jail escaped\\udce9")
+        # The traceback keeps its lines.
+        self.assertEqual(lines[1], "[ERROR] failed")
+        self.assertIn("Traceback (most recent call last):", lines[2])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -38,6 +38,10 @@ tags, are dated.
 - A file rewritten with the same size and its old modification time put
   back (`touch -d`) no longer shows the previous file's cached preview:
   the cache key also holds the change time and the inode.
+- Log messages stay on one line: a newline or another control character
+  in a file name or in a worker's error is written as `\x0a` and the like
+  in `quickview.log` and the journal, so a name cannot add a line of its
+  own; bytes that are not UTF-8 are written as `\udcNN`.
 
 ## 1.2.3 — 2026-12-12
 
