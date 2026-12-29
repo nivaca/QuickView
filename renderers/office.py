@@ -48,13 +48,13 @@ def office_preview(fd: int, name: str, limit: int) -> dict:
         with zipfile.ZipFile(fh) as zf:
             names = set(zf.namelist())
             thumb = _embedded_thumbnail(zf, names)
-            if thumb is not None:
+            png = _reencoded(*thumb) if thumb is not None else None
+            if png is not None:
                 import base64
 
-                data, kind = thumb
                 out["kind"] = "image"
-                out["image_b64"] = base64.b64encode(data).decode("ascii")
-                out["image_type"] = kind
+                out["image_b64"] = base64.b64encode(png).decode("ascii")
+                out["image_type"] = "png"
             text = _office_text(zf, names, limit)
             if text:
                 out["text"] = text[:limit]
@@ -64,6 +64,34 @@ def office_preview(fd: int, name: str, limit: int) -> dict:
     if out["kind"] == "empty":
         raise RuntimeError("nothing previewable in this document")
     return out
+
+
+# Lado mayor de la miniatura que se envía: las incrustadas miden 256x144
+# en un PowerPoint, y nada justifica más de esto en el panel.
+THUMB_MAX_SIDE = 2048
+
+
+def _reencoded(data: bytes, kind: str):
+    """The embedded thumbnail decoded here, in the jail, and encoded again
+    as PNG; None if it does not decode.
+
+    The daemon decodes what it gets: it must be pixels this worker wrote,
+    never the document's own bytes, which a malformed JPEG or PNG would
+    aim at the decoder outside the jail."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QImage
+
+    img = QImage.fromData(data, "JPEG" if kind == "jpeg" else "PNG")
+    if img.isNull():
+        return None
+    if max(img.width(), img.height()) > THUMB_MAX_SIDE:
+        img = img.scaled(THUMB_MAX_SIDE, THUMB_MAX_SIDE,
+                         Qt.AspectRatioMode.KeepAspectRatio,
+                         Qt.TransformationMode.SmoothTransformation)
+    try:
+        return _encode(img)
+    except RuntimeError:
+        return None
 
 
 def _embedded_thumbnail(zf, names):

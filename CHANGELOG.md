@@ -16,6 +16,10 @@ tags, are dated.
   `x <img src=…>.txt` for rich text, and then read and decoded the image
   it named, outside the jail.
 
+- The thumbnail embedded in an office document (`docProps/thumbnail.jpeg`
+  and the like) is decoded and encoded again as PNG in the jail, at most
+  2048 px a side; the daemon used to decode the document's own bytes.
+
 ## 1.2.3 — 2026-12-12
 
 ### Added

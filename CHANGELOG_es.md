@@ -16,6 +16,11 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   un nombre como `x <img src=…>.txt` por texto enriquecido, y leían y
   decodificaban la imagen que nombraba, fuera de la jaula.
 
+- La miniatura incrustada en un documento de oficina
+  (`docProps/thumbnail.jpeg` y semejantes) se decodifica y se codifica de
+  nuevo como PNG en la jaula, de 2048 px por lado a lo sumo; antes el
+  demonio decodificaba los bytes del propio documento.
+
 ## 1.2.3 — 2026-12-12
 
 ### Añadido
