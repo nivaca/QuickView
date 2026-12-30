@@ -106,13 +106,20 @@ class SocketPath(unittest.TestCase):
                                    capture_output=True, text=True)
             self.assertEqual(built.returncode, 0, built.stderr)
             env = {"PATH": os.environ.get("PATH", "/usr/bin")}
-            out = subprocess.run(["strace", "-f", "-e", "trace=connect", exe,
-                                  "x.txt"], env=env, capture_output=True,
-                                 text=True) if shutil.which("strace") else None
-            if out is None:
+            if not shutil.which("strace"):
                 self.skipTest("strace is not installed")
+            # The path it tries is the real daemon's socket: strace makes the
+            # connect fail, so a running daemon gets no request (it used to
+            # open a "File not found" window for x.txt on every test run).
+            out = subprocess.run(
+                ["strace", "-f", "-e", "trace=connect",
+                 "-e", "inject=connect:error=ECONNREFUSED", exe, "x.txt"],
+                env=env, capture_output=True, text=True)
             uid = os.getuid()
             self.assertIn(f"/run/user/{uid}/quickview-{uid}", out.stderr)
+            self.assertIn("ECONNREFUSED (Connection refused) (INJECTED)",
+                          out.stderr)
+            self.assertNotEqual(out.returncode, 0, "the client got through")
             self.assertNotIn("/tmp/quickview", out.stderr)
 
 
