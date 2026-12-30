@@ -438,10 +438,19 @@ def write_autostart(files: dict[str, Path]) -> None:
     files["autostart"].write_text(AUTOSTART.format(dir=DIR), encoding="utf-8")
 
 
+def ere_escape(text: str) -> str:
+    """TEXT as a literal in a POSIX extended regex (what pkill -f reads)."""
+    # re.escape no sirve: escapa también espacios y guiones, que en ERE no
+    # tienen por qué ser literales.
+    return "".join("\\" + c if c in ".[]()*+?{}|^$\\" else c for c in text)
+
+
 def kill_pattern() -> str:
     # The checkout's daemon, whatever its arguments: when the launcher finds
     # none, quickview.py starts with the file and becomes the daemon itself.
-    return f"^{DIR}/.venv/bin/python {DIR}/quickview.py"
+    # The folder is escaped: a "." or "+" in it would match other paths.
+    return (f"^{ere_escape(DIR)}/\\.venv/bin/python "
+            f"{ere_escape(DIR)}/quickview\\.py")
 
 
 # ---------------------------------------------------------------- demonio

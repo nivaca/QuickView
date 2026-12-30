@@ -21,6 +21,7 @@ import contextlib
 import io
 import os
 import shutil
+import subprocess
 import stat
 import tempfile
 import unittest
@@ -140,7 +141,9 @@ class Files(Work):
             ["--user", "enable", "quickview-dolphin-watch.service"],
             ["--user", "restart", "quickview-dolphin-watch.service"]])
         # the old daemon of this folder is stopped, and its stale socket goes
-        self.assertIn(["pkill", "-f", f"^{self.dir}/.venv/bin/python {self.dir}/quickview.py"],
+        # "|" escaped: unescaped, it would be an alternation for pkill.
+        esc = str(self.dir).replace("|", "\\|")
+        self.assertIn(["pkill", "-f", f"^{esc}/\\.venv/bin/python {esc}/quickview\\.py"],
                       self.calls)
         # Espacio en Dolphin, al final, con el Python del venv
         self.assertEqual(self.calls[-1], [f"{self.dir}/.venv/bin/python",
@@ -317,6 +320,24 @@ class Options(unittest.TestCase):
     def test_unknown_options(self):
         self.refused(install.main, "--pipqt")
         self.refused(uninstall.main, "--pip-qt")
+
+
+class KillPattern(unittest.TestCase):
+    """pkill -f gets the checkout's folder as a literal, not a regex."""
+
+    def grep(self, pattern, line):
+        return subprocess.run(["grep", "-qE", pattern], input=line,
+                              text=True).returncode == 0
+
+    def test_dots_and_pluses_are_literal(self):
+        folder = "/home/u/a.b+c (x)"
+        with mock.patch.object(install, "DIR", folder):
+            pattern = install.kill_pattern()
+        ours = f"{folder}/.venv/bin/python {folder}/quickview.py --daemon"
+        self.assertTrue(self.grep(pattern, ours))
+        other = "/home/u/aXbbc (x)/.venv/bin/python /home/u/aXbbc (x)/quickview.py"
+        self.assertFalse(self.grep(pattern, other))
+        self.assertFalse(self.grep(pattern, ours.replace(".venv", "Xvenv")))
 
 
 if __name__ == "__main__":

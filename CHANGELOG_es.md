@@ -71,6 +71,10 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   excepción dentro de Qt y esperar al vigilante; el reproductor abre el
   archivo multimedia como `SandboxJob`, y rechaza un FIFO puesto en su
   lugar en vez de bloquear la ventana.
+- `install.py` le pasa a `pkill -f` la carpeta del proyecto como texto
+  literal, al instalar y al desinstalar: un `|`, `.` o `+` en su nombre se
+  leía como expresión regular, y podía detener otros programas además del
+  demonio de esta copia.
 
 ## 1.2.3 — 2026-12-12
 

@@ -66,6 +66,9 @@ tags, are dated.
   not text, fails the job cleanly instead of raising inside Qt and waiting
   for the watchdog; the player opens the media file as `SandboxJob` does,
   refusing a FIFO put in its place instead of blocking the window.
+- `install.py` gives `pkill -f` the checkout's folder as a literal, when
+  installing and uninstalling: a `|`, `.` or `+` in its name was read as a
+  regex, and could stop other programs than this checkout's daemon.
 
 ## 1.2.3 — 2026-12-12
 
