@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in sixteen stages.
+explain how it was made, in seventeen stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -367,18 +367,72 @@ cannot be scrolled from outside by a script: it gets the key itself, as
 if it had been typed there.  The thumbnails of several files keep these
 keys for their own use, and so does a text box that has the focus.
 
+17. A security audit
+--------------------
+
+At the end of 1.2.3 I read the whole program again, this time as someone
+who wants to misuse it: a person who sends a document, names a file,
+shares the machine, or touches the release on its way to GitHub.  Each
+lead was followed from where the data comes in to where it is used, and
+the serious ones were tried with a small example, in folders of their
+own, far from my settings.
+
+The worst was in the daemon, the one part that is meant to parse
+nothing.  The panel's title showed the file name with Qt's guess of its
+format, and Qt takes a text with something like `<img src=…>` in it for
+rich text.  A file named so (with `&#47;` for the slash a name cannot
+hold) made the title read another picture from the disk and decode it
+outside the jail, with any image plugin installed.  The same happened
+with the tooltips of the contents sidebar, whose titles come from the
+document.  Now the title and the messages are plain text and the
+tooltips are escaped.  The embedded thumbnail of an office document was
+the other way around the jail: its bytes went as they were to the
+daemon's JPEG decoder.  The worker decodes it now, and sends a PNG of
+its own.
+
+Then came smaller things, each with its test.  Qt read its own options
+from the command line, so `quickview *` in a folder with a file named
+`-platformpluginpath` could load a plugin; Qt now gets only the
+program's name, and `--` ends QuickView's own options.  The cache, with
+a picture of every document previewed, and the log, with their names,
+were readable by other accounts; they are `0700` and `0600` now.
+Without `XDG_RUNTIME_DIR` the socket went to `/tmp`, where anyone can
+create it first; it goes to `/run/user/UID`.  The HTML view no longer
+hands an `smb:` or `mailto:` link to the desktop on a click.  A `%` in
+a setting stopped the daemon from loading its settings, and a newline
+in a file name wrote a false line in the log.
+
+The release scripts got the same reading.  The packages were made from
+the files on disk, checked as clean only once, before the tests, so
+anything written meanwhile would go signed into a package that is not
+the tag; the tree is checked again just before and after the build, and
+a symbolic link stops it.  The check after publishing compared the
+downloaded signatures with the downloaded key; now the key and
+`SHA256SUMS` on GitHub must be the very files made here.  Ruff and the
+actions of the CI are at fixed versions, and the CI may only read the
+repository.
+
+Some things I left as they are, on purpose.  The media player needs the
+sound server's socket, and a decoder broken into inside the jail could
+use it; the jails have no limit of memory of their own.  Both need a
+fault in FFmpeg or Qt first, and closing them costs more than it is
+worth for now.
+
 Testing
 -------
 
-There are 585 automatic tests, in 37 files, which run without a display
+There are 630 automatic tests, in 42 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
-the suite takes about as long as its slowest file, some thirteen seconds.  They cover the routing of each kind of file, the
+the suite takes about as long as its slowest file, some twenty seconds.  They cover the routing of each kind of file, the
 decoders, the jail and the checks of what comes out of it, the cache, the
 settings, the comments of PDFs and documents, the text selection, the zoom, the index sheet, the Dolphin
 shortcut and its watch (with stand-ins, so that no test sends anything on
 the real session bus), the install from a checkout, the package, the release script and the signing
-of a release (with a key made in the test).  The tests of
+of a release (with a key made in the test), and the cases of the security
+audit: file names with markup, Qt options among the files, the modes of
+the cache and the logs, the socket's folder, and a tree that changes
+during a release.  The tests of
 LibreOffice run only where it is installed.
 
 The new worker operations were also tried inside the real jail, and the
@@ -387,5 +441,6 @@ offscreen.  The diagnosis of the lost Dolphin shortcut was made by reading
 Dolphin's source, and the watch was tried against a running Dolphin
 without closing it.  The HTML view was checked with screenshots of the
 real screen, since a picture drawn by Qt can show a page that the
-screen does not.  The repository has 110 files and around 26,300 lines,
-of which about 9,000 are tests.
+screen does not; after the audit, on a display of its own (Xvfb), by
+the pixels of the display itself.  The repository has 115 files and
+around 27,400 lines of code, of which about 9,700 are tests.
