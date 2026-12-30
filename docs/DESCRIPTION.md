@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in seventeen stages.
+explain how it was made, in eighteen stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -418,15 +418,64 @@ use it; the jails have no limit of memory of their own.  Both need a
 fault in FFmpeg or Qt first, and closing them costs more than it is
 worth for now.
 
+18. Fonts, and More info…
+------------------------
+
+For 1.3.0 I wanted to see a font as one sees it in a font manager: a
+`.ttf` or `.otf` opens now as pages, like a book, with its name, its
+alphabet and accents, a line of sample text from 12 to 96 pixels, a
+paragraph, the other scripts it covers and a grid of its glyphs.  The
+worker loads the font from the file's own bytes with `QRawFont`.  To ask
+Qt for it by its family name would have been simpler, but an installed
+font of the same name would be shown instead, and the jail sees the
+installed fonts.
+
+Qt had three surprises.  A `QRawFont` made from data draws nothing at all
+above 64 device pixels, so the big lines (and every line, on a screen
+at scale 2) were empty; the glyphs are filled from their outlines now,
+which hold at any size.  `supportsCharacter` says that DejaVu has no Ã
+and no Greek, which it has; the glyph indexes tell the truth.  And no
+road in this Qt draws a colour emoji font of the COLRv1 kind, so such a
+font gets a short note in place of its glyphs.  The letters are drawn
+one by one, without shaping, so a line of Arabic would come out in
+pieces: running text is shown only when the font has nearly all its
+letters, and the rest goes to the grid.
+
+Then came a button, **More info…**, which shows what a system tool says
+of the file: `otfinfo -i` for a font, `pdfinfo` for a PDF, `ffprobe` for
+video and sound, `exiftool` for photos, books and office documents.
+These tools read the same untrusted files as the decoders, so they run
+in the jail, on the file's descriptor, by a fixed table: the daemon
+never names a program to the worker.  My `otfinfo` is the one of TeX
+Live, in `/opt/texlive`, which is outside the jail and outside the
+daemon's `PATH`; it needs nothing but the C library, so that one file is
+bound in, read-only.  `ffprobe` failed in the jail without a word, and
+the view quietly fell back to `exiftool`: the jail had no
+`/etc/ld.so.cache`, and its `libjack` lives in a folder the loader knows
+only from there.  A test now starts every installed tool in the real
+jail.  At first the information stayed with the file it was asked for,
+so opening the same file again showed it instead of the preview; now a
+file always opens on its preview.
+
+Three smaller things went with this version.  An RPM upgrade no longer
+complains about the Dolphin watch when it is masked.  A LibreOffice built
+without a GUI, as Ubuntu's `-nogui` packages are, refused to put the
+comments in the margin and so lost the whole page; the pages now come
+without the margin.  And one of my own tests, written for the audit,
+connected to the real daemon's socket and opened a "File not found"
+window for `x.txt` on every run; its connection is now refused before
+it leaves.
+
 Testing
 -------
 
-There are 630 automatic tests, in 42 files, which run without a display
+There are 679 automatic tests, in 44 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some twenty seconds.  They cover the routing of each kind of file, the
 decoders, the jail and the checks of what comes out of it, the cache, the
-settings, the comments of PDFs and documents, the text selection, the zoom, the index sheet, the Dolphin
+settings, the font pages and the information tools (each started in the
+real jail), the comments of PDFs and documents, the text selection, the zoom, the index sheet, the Dolphin
 shortcut and its watch (with stand-ins, so that no test sends anything on
 the real session bus), the install from a checkout, the package, the release script and the signing
 of a release (with a key made in the test), and the cases of the security
@@ -442,5 +491,7 @@ Dolphin's source, and the watch was tried against a running Dolphin
 without closing it.  The HTML view was checked with screenshots of the
 real screen, since a picture drawn by Qt can show a page that the
 screen does not; after the audit, on a display of its own (Xvfb), by
-the pixels of the display itself.  The repository has 115 files and
-around 27,400 lines of code, of which about 9,700 are tests.
+the pixels of the display itself.  The font pages and **More info…** were
+checked the same way, for a PDF, a photo, a song, a video, a document,
+a book and a font, at 96 and at 192 dpi.  The repository has 119 files
+and around 29,000 lines of code, of which about 10,400 are tests.
