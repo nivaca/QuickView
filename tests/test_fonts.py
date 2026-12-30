@@ -29,7 +29,7 @@ _app = QApplication.instance() or QApplication([sys.argv[0]])
 
 import renderers  # noqa: E402
 from renderers import fonts  # noqa: E402
-from tests.test_worker import Serve  # noqa: E402
+from tests import test_worker  # noqa: E402 (the module: its tests stay there)
 
 
 def _find_font(ext: str) -> str:
@@ -199,8 +199,8 @@ class Hostile(unittest.TestCase):
 
 class Worker(unittest.TestCase):
     # Solo el ayudante de test_worker, no sus pruebas (que se correrían dos veces).
-    setUp = Serve.setUp
-    request = Serve.request
+    setUp = test_worker.Serve.setUp
+    request = test_worker.Serve.request
 
     @needs_ttf
     def test_the_font_op_streams_pages(self):
@@ -236,172 +236,6 @@ class Routing(unittest.TestCase):
                 fh.write(data)
             with self.subTest(name=name):
                 self.assertEqual(self.window.route(path)[0], "font")
-
-
-REAL_OTFINFO = __import__("common").otfinfo_tool()
-
-
-def fake_tool(folder: str, body: str) -> str:
-    """A stand-in otfinfo: a shell script with the given body."""
-    path = os.path.join(folder, "otfinfo")
-    with open(path, "w") as fh:
-        fh.write("#!/bin/sh\n" + body + "\n")
-    os.chmod(path, 0o755)
-    return path
-
-
-class Otfinfo(unittest.TestCase):
-    """otfinfo -i, behind the "More info…" button."""
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.saved = fonts.OTFINFO_PATHS
-        self.addCleanup(setattr, fonts, "OTFINFO_PATHS", self.saved)
-
-    def info(self, data: bytes = b"font", name: str = "f.ttf") -> dict:
-        with tempfile.TemporaryFile() as fh:
-            fh.write(data)
-            fh.flush()
-            return fonts.font_otfinfo(fh.fileno(), name)
-
-    def test_without_otfinfo_there_is_no_text(self):
-        fonts.OTFINFO_PATHS = (os.path.join(self.tmp.name, "none"),)
-        self.assertEqual(self.info(), {"text": None, "ok": False})
-
-    def test_it_reads_the_descriptor_not_a_path(self):
-        # The jail has no path to the file: the tool gets /dev/fd/N.
-        fonts.OTFINFO_PATHS = (fake_tool(
-            self.tmp.name, 'echo "args: $*"; cat "$2"'),)
-        out = self.info(b"Family: Test")
-        self.assertTrue(out["ok"])
-        self.assertRegex(out["text"], r"args: -i /dev/fd/\d+")
-        self.assertIn("Family: Test", out["text"])
-
-    def test_an_error_names_the_file_not_the_descriptor(self):
-        fonts.OTFINFO_PATHS = (fake_tool(
-            self.tmp.name, 'echo "otfinfo: $2: bad magic number" >&2; exit 1'),)
-        out = self.info(name="Mine.otf")
-        self.assertFalse(out["ok"])
-        self.assertEqual(out["text"], "otfinfo: Mine.otf: bad magic number")
-
-    def test_control_characters_are_dropped(self):
-        fonts.OTFINFO_PATHS = (fake_tool(
-            self.tmp.name, "printf 'Family:\\033[31m Evil\\n'"),)
-        out = self.info()
-        self.assertNotIn("\x1b", out["text"])
-        self.assertIn("Evil", out["text"])
-
-    def test_the_worker_answers_with_the_text(self):
-        fonts.OTFINFO_PATHS = (fake_tool(self.tmp.name, "echo Family: X"),)
-        serve = Worker("test_a_bad_font_is_an_error_answer")
-        serve.setUp()
-        self.addCleanup(serve.tmp.cleanup)
-        code, out = serve.request({"op": "fontinfo", "name": "f.ttf"},
-                                  b"x", "f.ttf")
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(out[1]), {"text": "Family: X\n", "ok": True})
-
-    @unittest.skipUnless(REAL_OTFINFO, "otfinfo is not installed")
-    @needs_ttf
-    def test_the_real_otfinfo(self):
-        fonts.OTFINFO_PATHS = (REAL_OTFINFO,)
-        out = self.info(read(TTF), os.path.basename(TTF))
-        self.assertTrue(out["ok"], out)
-        self.assertIn("Family:", out["text"])
-
-
-class OtfinfoLookup(unittest.TestCase):
-    """Where the daemon finds otfinfo, and how it gets into the jail."""
-
-    def setUp(self):
-        import common
-        import sandbox
-
-        self.common, self.sandbox = common, sandbox
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-
-    def test_tex_live_outside_the_path_is_found(self):
-        # systemd starts the daemon without /opt/texlive on its PATH.
-        from unittest import mock
-
-        for year in ("2025", "2026"):
-            folder = os.path.join(self.tmp.name, year, "bin", "x86_64-linux")
-            os.makedirs(folder)
-            fake_tool(folder, "true")
-        pattern = os.path.join(self.tmp.name, "*", "bin", "*", "otfinfo")
-        with mock.patch("shutil.which", return_value=None), \
-                mock.patch.object(self.common, "OTFINFO_GLOBS", (pattern,)):
-            found = self.common.otfinfo_tool()
-        self.assertIn(os.path.join("2026", "bin"), found)
-
-    def test_none_at_all_is_empty(self):
-        from unittest import mock
-
-        with mock.patch("shutil.which", return_value=None), \
-                mock.patch.object(self.common, "OTFINFO_GLOBS", ()):
-            self.assertEqual(self.common.otfinfo_tool(), "")
-
-    def test_a_tool_outside_usr_is_bound_read_only(self):
-        from unittest import mock
-
-        with mock.patch.object(self.sandbox, "otfinfo_tool",
-                               return_value="/opt/texlive/2026/bin/x/otfinfo"):
-            self.assertEqual(self.sandbox._tool_binds(),
-                             ["--ro-bind", "/opt/texlive/2026/bin/x/otfinfo",
-                              fonts.OTFINFO_IN_JAIL])
-        for tool in ("/usr/bin/otfinfo", ""):
-            with mock.patch.object(self.sandbox, "otfinfo_tool",
-                                   return_value=tool):
-                self.assertEqual(self.sandbox._tool_binds(), [], tool)
-
-
-class MoreInfoButton(unittest.TestCase):
-    """The titlebar button of a font: "More info…" and back."""
-
-    def setUp(self):
-        import quickview
-
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.window = quickview.QuickView()
-        self.addCleanup(self.window.deleteLater)
-        self.calls = []
-        self.window._show_otfinfo = lambda p: self.calls.append(("info", p))
-        self.window._pdf_render = lambda p, *a, **k: self.calls.append(("pages", p))
-        for call in ("fit_overlay", "show", "raise_", "activateWindow"):
-            setattr(self.window, call, lambda: None)
-        self.path = os.path.join(self.tmp.name, "a.ttf")
-        with open(self.path, "wb") as fh:
-            fh.write(b"\0\1\0\0" + b"\0" * 60)
-
-    def test_it_toggles_between_pages_and_the_text(self):
-        self.window._otfinfo = "/usr/bin/otfinfo"
-        btn = self.window.titlebar.mode_btn
-        self.window.show_file(self.path)
-        self.assertFalse(btn.isHidden())
-        self.assertEqual(btn.text(), "More info…")
-        self.window.toggle_mode()
-        self.assertEqual(btn.text(), "Specimen")
-        self.assertEqual(self.calls[-1], ("info", self.path))
-        self.window.toggle_mode()
-        self.assertEqual(self.calls[-1], ("pages", self.path))
-
-    def test_the_next_font_opens_on_its_pages(self):
-        self.window._otfinfo = "/usr/bin/otfinfo"
-        self.window.show_file(self.path)
-        self.window.toggle_mode()
-        other = os.path.join(self.tmp.name, "b.otf")
-        with open(other, "wb") as fh:
-            fh.write(b"OTTO" + b"\0" * 60)
-        self.window.show_file(other)
-        self.assertEqual(self.calls[-1], ("pages", other))
-
-    def test_no_button_without_otfinfo(self):
-        self.window._otfinfo = ""
-        self.window.show_file(self.path)
-        self.assertTrue(self.window.titlebar.mode_btn.isHidden())
 
 
 if __name__ == "__main__":

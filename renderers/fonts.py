@@ -62,13 +62,6 @@ FONT_NO_OUTLINES = (
     "The glyphs of this font are colour or bitmap images without outlines, "
     "which the preview cannot draw."
 )
-# otfinfo inside the jail: bound here by sandbox.py when it lives outside
-# /usr, or the distribution's own in /usr/bin.
-OTFINFO_IN_JAIL = "/run/quickview/otfinfo"
-OTFINFO_PATHS = (OTFINFO_IN_JAIL, "/usr/bin/otfinfo")
-# Su salida: unas pocas KiB; con la licencia entera, decenas.
-OTFINFO_MAX_BYTES = 256 * 1024
-OTFINFO_TIMEOUT = 15
 # Pixel sizes for a page 1000 px wide; scaled with the page.
 FONT_WATERFALL = (12, 14, 18, 24, 32, 48, 64, 96)
 
@@ -114,46 +107,6 @@ def font_pages(fd: int, page_w: int, max_pages: int, start: int = 0,
         page.setText("QuickView:PageCount", str(len(pages)))
         page.setText("QuickView:Scale", "%.4f" % used)
         yield count, _encode(page)
-
-
-def font_otfinfo(fd: int, name: str) -> dict:
-    """What "otfinfo -i" says of the font: {"text", "ok"}, or {"text": None}
-    when the jail has no otfinfo. The tool reads the descriptor through
-    /dev/fd, like the archive listers, since the jail has no path to it."""
-    import os
-    import subprocess
-
-    tool = next((t for t in OTFINFO_PATHS if os.path.exists(t)), "")
-    if not tool:
-        return {"text": None, "ok": False}
-    os.lseek(fd, 0, os.SEEK_SET)
-    dev = "/dev/fd/%d" % fd
-    try:
-        proc = subprocess.run(
-            [tool, "-i", dev], stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            pass_fds=(fd,), timeout=OTFINFO_TIMEOUT,
-        )
-    except subprocess.TimeoutExpired:
-        return {"text": "otfinfo took too long.", "ok": False}
-    except OSError as exc:
-        return {"text": f"otfinfo could not run: {exc.strerror}", "ok": False}
-    out = _plain(proc.stdout[:OTFINFO_MAX_BYTES])
-    if len(proc.stdout) > OTFINFO_MAX_BYTES:
-        out += "\n[... truncated ...]"
-    if proc.returncode == 0 and out.strip():
-        return {"text": out, "ok": True}
-    # El error, con el nombre del archivo en lugar de /dev/fd/N.
-    err = _plain(proc.stderr[:4096]).strip().replace(dev, name)
-    return {"text": err or f"otfinfo failed (exit {proc.returncode}).",
-            "ok": False}
-
-
-def _plain(data: bytes) -> str:
-    # Texto de la propia fuente: sin caracteres de control, salvo los saltos.
-    text = data.decode("utf-8", errors="replace")
-    return "".join(c if c.isprintable() or c in "\n\t" else " "
-                   for c in text)
 
 
 def _load(data: bytes):

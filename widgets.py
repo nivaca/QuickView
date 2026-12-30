@@ -215,6 +215,13 @@ class TitleBar(QWidget):
         self.mode_btn.clicked.connect(window.toggle_mode)
         self.mode_btn.hide()
 
+        # "More info…": what pdfinfo, exiftool, ffprobe or otfinfo say of
+        # the file, and back to the preview (view_text.py show_info).
+        self.info_btn = QPushButton("More info…")
+        self.info_btn.setObjectName("openBtn")
+        self.info_btn.clicked.connect(window.toggle_info)
+        self.info_btn.hide()
+
         # The settings window. Round like the contents button, and kept
         # away from the close button so neither is hit for the other.
         self.settings_btn = QPushButton("⚙")
@@ -241,10 +248,12 @@ class TitleBar(QWidget):
             lay.takeAt(0)  # the widgets stay; only their slots are cleared
         if self._window.theme["close_side"] == "left":
             order = (self.close_btn, self.toc_btn, self.index_btn, None,
-                     self.mode_btn, self.open_btn, self.settings_btn)
+                     self.info_btn, self.mode_btn, self.open_btn,
+                     self.settings_btn)
         else:
-            order = (self.toc_btn, self.index_btn, None, self.mode_btn,
-                     self.open_btn, self.settings_btn, self.close_btn)
+            order = (self.toc_btn, self.index_btn, None, self.info_btn,
+                     self.mode_btn, self.open_btn, self.settings_btn,
+                     self.close_btn)
         for widget in order:
             if widget is None:
                 lay.addWidget(self.title, 1)   # the stretch, wherever it falls

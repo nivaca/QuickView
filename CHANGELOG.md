@@ -17,12 +17,16 @@ first entries, before there were tags, are dated.
   by its name. Its letters are drawn unshaped, so Arabic or Indic text
   shows only in the grid, and colour emoji fonts (without outlines) get
   a note in place of their glyphs.
-- **More info…** on a font shows what `otfinfo -i` says of it (names,
-  version, vendor, copyright, licence), when `otfinfo` (lcdf-typetools) is
-  installed, from the distribution or from TeX Live under `/opt/texlive`;
-  the button then reads "Specimen" and goes back to the pages. otfinfo
-  runs in the jail, on the file's descriptor; TeX Live's copy is bound
-  into it read-only.
+- **More info…** in the title bar shows what a system tool says of the
+  file, as plain text, and **Preview** goes back (**Specimen** for a
+  font): `pdfinfo` for PDFs, `exiftool` for images, animations, EPUB
+  books, office documents and workbooks, `ffprobe` for video and audio,
+  `otfinfo -i` for fonts, each with `exiftool` or `exiv2` to fall back on.
+  The button shows only when one of them is installed, and a file always
+  opens on its preview. The tools run in the jail, on the file's
+  descriptor (renderers/info.py); TeX Live's otfinfo, under
+  `/opt/texlive`, is bound into it read-only, and so is the loader's
+  cache `/etc/ld.so.cache`, without which ffprobe found no libjack there.
 
 ### Fixed
 

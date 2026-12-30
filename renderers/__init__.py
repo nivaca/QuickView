@@ -245,8 +245,11 @@ from .fonts import (
     FONT_MAX_BYTES,
     FONT_MAX_GLYPHS,
     font_info,
-    font_otfinfo,
     font_pages,
+)
+from .info import (
+    file_info,
+    INFO_TOOLS,
     OTFINFO_IN_JAIL,
 )
 
@@ -256,7 +259,8 @@ __all__ = [
     "FONT_MAX_BYTES",
     "FONT_MAX_GLYPHS",
     "font_info",
-    "font_otfinfo",
+    "file_info",
+    "INFO_TOOLS",
     "font_pages",
     "OTFINFO_IN_JAIL",
     "page_text",

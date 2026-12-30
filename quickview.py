@@ -88,6 +88,11 @@ from common import (
 # Aliased: QuickView.reload_settings() is the window's, which applies what
 # this one reads.
 from common import reload_settings as read_settings_file
+from common import info_tool_exists
+from renderers.info import info_tool_names
+
+# What "More info…" turns into while the information shows: the way back.
+INFO_BACK = {"font": "Specimen"}
 from sandbox import (
     WorkerPool,
 )
@@ -173,8 +178,8 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
         self._html_rendered = True  # HTML mode: rendered page vs. source
         self._md_rendered = True    # Markdown mode: rendered pages vs. source
         self._office_text = False   # office mode: thumbnail vs. extracted text
-        self._font_info_path = None  # la fuente cuyo "otfinfo -i" se muestra
-        self._otfinfo = None         # otfinfo's path, "" if none; looked up once
+        self._info_shown = False  # si lo que se ve es "More info…", no la vista
+        self._info_tools = {}   # view -> tools there for it, looked up once
         self._office_doc = None     # (path, payload) so the toggle is instant
         self._toc_entries = []   # chapters/bookmarks of the open document
         self._toc_sidebar = None  # the tree widget, while one is showing
@@ -724,10 +729,14 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
         self.sel_index = max(0, min(index, len(self.selection) - 1))
         self.show_file(self.selection[self.sel_index])
 
-    def show_file(self, path: str):
+    def show_file(self, path: str, info: bool = False):
+        """Preview a file. info: its "More info…" text instead, which only
+        toggle_info asks for; every other open (a new file, the same one
+        again, a settings reload) shows the preview."""
         self.disarm_idle_exit()
         path = os.path.abspath(path)
         self.current_path = path
+        self._info_shown = False  # set below, only when info was asked for
         self._zoom = 1.0  # each file opens at 100%
         self.clear_content()
         log.info("preview: %s", path)
@@ -735,6 +744,7 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
         name = os.path.basename(path) or path
         self.set_title(name)
         self.titlebar.mode_btn.setVisible(False)  # show_html() re-enables
+        self.titlebar.info_btn.setVisible(False)  # below, for views with tools
         self.titlebar.toc_btn.setVisible(False)   # _set_toc() re-enables
         self.titlebar.index_btn.setVisible(len(self.selection) > 1)
 
@@ -749,22 +759,21 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
             self.show_fallback(path, self.mime_db.mimeTypeForFile(path).name())
         else:
             view, mime = self.route(path)
-            {
-                "anim": lambda: self.show_anim(path),
-                "image": lambda: self.show_image(path),
-                "pdf": lambda: self.show_pdf(path),
-                "html": lambda: self.show_html(path),
-                "video": lambda: self.show_media(path, video=True),
-                "audio": lambda: self.show_media(path, video=False),
-                "epub": lambda: self.show_epub(path),
-                "font": lambda: self.show_font(path),
-                "archive": lambda: self.show_archive(path, mime),
-                "sheets": lambda: self.show_sheets(path, mime),
-                "office": lambda: self.show_office(path, mime),
-                "markdown": lambda: self.show_markdown(path),
-                "text": lambda: self.show_text(path),
-                "fallback": lambda: self.show_fallback(path, mime),
-            }[view]()
+            tools = self.info_tools(view)
+            btn = self.titlebar.info_btn
+            btn.setVisible(bool(tools))
+            self._info_shown = bool(tools) and info
+            if self._info_shown:
+                # "More info…" was pressed on this file: its text, not the
+                # preview, until the button is pressed again.
+                btn.setText(INFO_BACK.get(view, "Preview"))
+                btn.setToolTip("Back to the preview")
+                self.show_info(path, view)
+            else:
+                if tools:
+                    btn.setText("More info…")
+                    btn.setToolTip(f"What {tools[0]} says of this file")
+                self._show_view(path, view, mime)
 
         # Transparent overlay the size of the work area, with the panel
         # centred inside it: the one way to put a preview at a chosen spot
@@ -776,6 +785,40 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
         self.show()
         self.raise_()
         self.activateWindow()
+
+    def _show_view(self, path: str, view: str, mime: str):
+        """The preview of a regular file, by the view route() chose."""
+        {
+            "anim": lambda: self.show_anim(path),
+            "image": lambda: self.show_image(path),
+            "pdf": lambda: self.show_pdf(path),
+            "html": lambda: self.show_html(path),
+            "video": lambda: self.show_media(path, video=True),
+            "audio": lambda: self.show_media(path, video=False),
+            "epub": lambda: self.show_epub(path),
+            "font": lambda: self.show_font(path),
+            "archive": lambda: self.show_archive(path, mime),
+            "sheets": lambda: self.show_sheets(path, mime),
+            "office": lambda: self.show_office(path, mime),
+            "markdown": lambda: self.show_markdown(path),
+            "text": lambda: self.show_text(path),
+            "fallback": lambda: self.show_fallback(path, mime),
+        }[view]()
+
+    def info_tools(self, view: str) -> list:
+        """The tools "More info…" would use for a view, by name; [] hides
+        the button. Looked up once per view: the jail's binds are fixed when
+        the workers start, so a tool installed later needs a restart anyway."""
+        if view not in self._info_tools:
+            self._info_tools[view] = info_tool_names(view, info_tool_exists)
+        return self._info_tools[view]
+
+    def toggle_info(self):
+        """The titlebar's "More info…": the file's information, and back."""
+        path = self.current_path
+        if not path:
+            return
+        self.show_file(path, info=not self._info_shown)
 
     def route(self, path: str) -> tuple:
         """(view, MIME type) for a file: which show_*() previews it.

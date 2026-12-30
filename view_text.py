@@ -32,8 +32,6 @@ from PySide6.QtWidgets import (
 from common import (
     human_size,
     log,
-    FONT_EXTENSIONS,
-    FONT_MIMES,
     MARKDOWN_EXTENSIONS,
     MARKDOWN_MIMES,
     OFFICE_MIMES,
@@ -206,6 +204,43 @@ class TextViewMixin:
             btn.setText("Preview")
             self.show_text(path)
 
+    def show_info(self, path: str, kind: str):
+        """"More info…": what the tools of renderers/info.py say of the
+        file, run by a jailed worker, as plain text. It holds only for this
+        file: the next one opens on its preview."""
+        self.show_message("Loading information…")
+        self._size_for_text()
+        state = {"job": None, "shown": False}
+
+        def on_frame(payload: bytes):
+            if not self._is_current(state["job"], path):
+                return
+            try:
+                text = json.loads(payload).get("text")
+            except (ValueError, AttributeError):
+                text = None
+            state["shown"] = True
+            if not isinstance(text, str):
+                # Ninguna herramienta en la jaula (instalada tras arrancar).
+                self.show_message("No information tool is available to "
+                                  "the preview.")
+                return
+            self._clear_widgets()
+            self._show_text_widget(text)
+
+        def on_done(ok: bool, error: str):
+            if not self._is_current(state["job"], path):
+                return
+            self._render_job = None
+            if not state["shown"]:
+                self.show_message(f"No information: {error[:300]}")
+
+        state["job"] = self._render_job = SandboxJob(
+            self.pool, path,
+            {"op": "info", "kind": kind, "name": os.path.basename(path)},
+            on_frame, on_done, self,
+        )
+
     def toggle_mode(self):
         """The titlebar's second button: HTML rendered/source, office
         thumbnail/text. Which one it means depends on what is open."""
@@ -222,9 +257,6 @@ class TextViewMixin:
                 return
         elif mime in MARKDOWN_MIMES or ext in MARKDOWN_EXTENSIONS:
             self._md_rendered = not self._md_rendered
-        elif mime in FONT_MIMES or ext in FONT_EXTENSIONS:
-            # Las páginas de muestra o el texto de otfinfo, de este archivo.
-            self._font_info_path = None if self._font_info_path == path else path
         else:
             self._html_rendered = not self._html_rendered
         self.show_file(path)

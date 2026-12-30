@@ -133,7 +133,7 @@ jail like any preview; other files show their type's icon.
 | Illustrator (AI)    | Rendered as the PDF it is, in the same page view |
 | EPUB books          | Laid out as pages, Ctrl+F, chapter sidebar with page numbers |
 | HTML                | Rendered page (JS off, network blocked) — titlebar button flips to source view |
-| Fonts (TTF, OTF, TTC) | Specimen pages: name and details, the character set, sizes from 12 to 96 px, a paragraph, other scripts, and a grid of the glyphs — with `otfinfo` installed, a "More info…" button shows what `otfinfo -i` says of it |
+| Fonts (TTF, OTF, TTC) | Specimen pages: name and details, the character set, sizes from 12 to 96 px, a paragraph, other scripts, and a grid of the glyphs |
 | Video / audio       | Plays inline with a seek bar               |
 | Markdown            | Rendered pages with a headings sidebar — titlebar button flips to the highlighted source |
 | Text / code / CSV   | Monospace view with syntax highlighting (first 1 MiB) |
@@ -145,6 +145,14 @@ jail like any preview; other files show their type's icon.
 | Legacy office (doc, ppt, rtf) | Laid out as pages by LibreOffice when it is installed; the metadata card otherwise |
 | Folders             | Item count and contents listing            |
 | Everything else     | Icon, type, size and modified date         |
+
+**More info…** in the title bar shows what a system tool says of the file,
+as plain text, and **Preview** goes back: `pdfinfo` for PDFs, `exiftool` for
+images (EXIF, XMP, GPS), books and office documents, `ffprobe` for video
+and audio, `otfinfo -i` for fonts (**Specimen** goes back there), each
+falling back to `exiftool` or `exiv2`. The button appears only when one of
+them is installed, and a file always opens on its preview. The tools read
+the file inside the sandbox, never in the daemon.
 
 From a terminal, `quickview FILE...` previews files; `quickview -- FILE...`
 takes every argument after `--` as a file, also one whose name starts with

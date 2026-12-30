@@ -43,7 +43,6 @@ from common import (
     cache_write,
     is_cache_blob,
     log,
-    otfinfo_tool,
     PREFETCH_PAGES,
     png_size,
     SETTINGS,
@@ -422,17 +421,6 @@ class DocumentViewMixin:
     # jaula, con el tema de lectura. No hay texto que seleccionar.
 
     def show_font(self, path: str):
-        # "More info…" shows what otfinfo -i says, when it is installed; it
-        # holds only for this file, so the next font opens on its pages.
-        if self._otfinfo is None:
-            self._otfinfo = otfinfo_tool()
-        btn = self.titlebar.mode_btn
-        btn.setVisible(bool(self._otfinfo))
-        if self._otfinfo and self._font_info_path == path:
-            btn.setText("Specimen")
-            self._show_otfinfo(path)
-            return
-        btn.setText("More info…")
         avail = self.screen_avail()
         page_w = max(int(avail.width() * 0.55) - 44, 400)
         self._page_scale = scale = self.page_scale()
@@ -464,39 +452,6 @@ class DocumentViewMixin:
         if png0 is not None:
             cache_remove(page_key(0))
         self._pdf_render(path, page_key, page_w, op="font", extra=extra)
-
-    def _show_otfinfo(self, path: str):
-        """otfinfo -i on the font, run by a jailed worker, as plain text."""
-        self.show_message("Loading font information…")
-        state = {"job": None, "shown": False}
-
-        def on_frame(payload: bytes):
-            if not self._is_current(state["job"], path):
-                return
-            try:
-                text = json.loads(payload).get("text")
-            except (ValueError, AttributeError):
-                text = None
-            state["shown"] = True
-            if not isinstance(text, str):
-                # No otfinfo in the jail (installed after the daemon started).
-                self.show_message("otfinfo is not available to the preview.")
-                return
-            self._clear_widgets()
-            self._show_text_widget(text)
-
-        def on_done(ok: bool, error: str):
-            if not self._is_current(state["job"], path):
-                return
-            self._render_job = None
-            if not state["shown"]:
-                self.show_message(f"otfinfo failed: {error[:300]}")
-
-        state["job"] = self._render_job = SandboxJob(
-            self.pool, path,
-            {"op": "fontinfo", "name": os.path.basename(path)},
-            on_frame, on_done, self,
-        )
 
     def show_epub(self, path: str):
         avail = self.screen_avail()

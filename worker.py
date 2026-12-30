@@ -366,15 +366,20 @@ def op_font(job, src, fd, out):
         raise RuntimeError("nothing to render")
 
 
-def op_fontinfo(job, src, fd, out):
-    # otfinfo -i, run aquí dentro sobre el descriptor; vuelve como texto.
+def op_info(job, src, fd, out):
+    # "More info…": pdfinfo, exiftool, ffprobe… run here on the descriptor,
+    # the answer going back as text. kind picks the tools from a fixed
+    # table; the job never names a program.
+    kind = str(job.get("kind") or "")
+    if kind not in renderers.INFO_TOOLS:
+        raise ValueError("no information tools for this kind")
     out.header(1)
-    out.json(renderers.font_otfinfo(fd, str(job.get("name") or "font")))
+    out.json(renderers.file_info(fd, str(job.get("name") or "file"), kind))
 
 
 OPS = {
     "font": op_font,
-    "fontinfo": op_fontinfo,
+    "info": op_info,
     "image": op_image,
     "pdf": op_pdf,
     "text": op_text,

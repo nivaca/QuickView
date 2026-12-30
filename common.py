@@ -142,6 +142,17 @@ def otfinfo_tool() -> str:
         return ""
     found = os.path.realpath(found)
     return found if os.path.isfile(found) and os.access(found, os.X_OK) else ""
+
+
+def info_tool_exists(path: str) -> bool:
+    """Whether a tool of renderers/info.py is there for the jail: the same
+    path here, but for otfinfo, which sandbox.py binds in from wherever it
+    is found."""
+    from renderers.info import OTFINFO_IN_JAIL
+
+    if path == OTFINFO_IN_JAIL:
+        return bool(otfinfo_tool()) and not otfinfo_tool().startswith("/usr/")
+    return os.path.isfile(path) and os.access(path, os.X_OK)
 MARKDOWN_EXTENSIONS = {".md", ".markdown", ".mdown", ".mkd", ".mkdn"}
 
 # Spreadsheets take a different route from the rest of OFFICE_MIMES: a

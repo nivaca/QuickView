@@ -116,7 +116,7 @@ def _toplevel_binds() -> list:
 def _tool_binds() -> list:
     """otfinfo, when it lives outside /usr (TeX Live in /opt): the one file,
     read-only, at the path the worker looks for. It needs only libc."""
-    from renderers.fonts import OTFINFO_IN_JAIL
+    from renderers.info import OTFINFO_IN_JAIL
 
     tool = otfinfo_tool()
     if not tool or tool.startswith("/usr/"):
@@ -137,6 +137,9 @@ def sandbox_flags(bwrap: str) -> list:
         "--ro-bind", APP_DIR, APP_DIR,
         *_font_binds(),
         *_tool_binds(),
+        # El caché del cargador: sin él, una biblioteca fuera de las carpetas
+        # de siempre (libjack de ffprobe, en pipewire-0.3/jack) no se halla.
+        "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache",
         "--unshare-all",
         "--cap-drop", "ALL",
         "--die-with-parent",

@@ -18,12 +18,18 @@ las primeras entradas, de antes de las etiquetas, llevan fecha.
   se dibujan sin componer, de modo que el árabe o las escrituras índicas
   solo aparecen en la rejilla; las fuentes de emojis en color (sin
   contornos) muestran un aviso en lugar de sus glifos.
-- **More info…** en una fuente muestra lo que dice de ella `otfinfo -i`
-  (nombres, versión, fabricante, derechos, licencia), si `otfinfo`
-  (lcdf-typetools) está instalado, de la distribución o de TeX Live en
-  `/opt/texlive`; el botón pasa a decir “Specimen” y vuelve a las
-  páginas. otfinfo corre en la jaula, sobre el descriptor del archivo; la
-  copia de TeX Live se monta en ella solo para lectura.
+- **More info…** en la barra del título muestra lo que dice del archivo
+  una herramienta del sistema, como texto, y **Preview** vuelve a la
+  vista previa (**Specimen** en una fuente): `pdfinfo` para los PDF,
+  `exiftool` para imágenes, animaciones, libros EPUB, documentos de
+  oficina y hojas de cálculo, `ffprobe` para video y audio, `otfinfo -i`
+  para las fuentes, y `exiftool` o `exiv2` si la primera falta o falla. El
+  botón sale solo si alguna está instalada, y un archivo se abre siempre
+  en su vista previa. Las herramientas corren en la jaula, sobre el
+  descriptor del archivo (renderers/info.py); el otfinfo de TeX Live, en
+  `/opt/texlive`, se monta en ella solo para lectura, igual que el caché
+  del cargador, `/etc/ld.so.cache`, sin el cual ffprobe no hallaba allí
+  libjack.
 
 ### Correcciones
 
