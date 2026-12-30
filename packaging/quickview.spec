@@ -30,7 +30,7 @@ if [ -d /run/systemd/system ]; then \
 fi
 
 Name:           quickview
-Version:        1.2.4
+Version:        1.3.0
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -180,6 +180,19 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Tue Dec 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.3.0-1
+- Fonts
+- More info…
+- Upgrading the RPM no longer prints "Failed to set unit properties on
+  quickview-dolphin-watch.service: Unit … is masked" for a user who
+  masked the Dolphin watch: the package marks the daemon and the watch
+  to restart itself, and skips a masked unit
+- A text document with comments shows its pages with a LibreOffice built
+  without a GUI too (the -nogui packages of Debian and Ubuntu): those
+  cannot put the comments in the margin and refused the whole PDF, so
+  the preview fell back to the built-in layout; now the pages come
+  without the margin
+
 * Tue Dec 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.4-1
 - File names and a document's titles are shown as text, never as markup
 - The thumbnail embedded in an office document (docProps/thumbnail.jpeg
