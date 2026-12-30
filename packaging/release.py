@@ -96,6 +96,9 @@ UNRELEASED = "## Unreleased"
 
 #  Quien firma la etiqueta lleva el correo de la clave, para que
 #  GitHub la muestre como verificada (no cambia el de los commits)
+# Ruff, at a version of its own: whatever is newest on PyPI the day of a
+# release would run here with the signing key's agent at hand.
+RUFF = "ruff@0.17.8"
 TAGGER = ("-c", "user.email=nivaca@fastmail.com")
 
 
@@ -348,7 +351,7 @@ def preflight(version: str, dry_run: bool) -> dict:
     if tests.returncode != 0:
         raise ReleaseError("the tests fail:\n" + tests.stdout[-3000:])
     if shutil.which("uvx"):
-        run(["uvx", "ruff", "check", "--select", "F", "-q", "."])
+        run(["uvx", RUFF, "check", "--select", "F", "-q", "."])
         say("   lint ok")
     else:
         say("   (uvx not found: lint skipped)")

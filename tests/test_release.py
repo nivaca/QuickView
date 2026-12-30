@@ -345,6 +345,31 @@ class Download(unittest.TestCase):
             release.check_published_copies(self.published_pair(sums=b"OTHER"))
 
 
+class Pinned(unittest.TestCase):
+    """What the release and CI run from outside is at a fixed version."""
+
+    def test_release_runs_a_pinned_ruff(self):
+        import re
+        self.assertRegex(release.RUFF, r"^ruff@\d+\.\d+\.\d+$")
+        with open(release.__file__, encoding="utf-8") as fh:
+            source = fh.read()
+        self.assertFalse(re.search(r'"uvx", "ruff"', source))
+
+    def test_ci_reads_only_and_pins_its_actions(self):
+        import re
+        with open(os.path.join(ROOT, ".github", "workflows", "tests.yml"),
+                  encoding="utf-8") as fh:
+            ci = fh.read()
+        self.assertRegex(ci, r"(?m)^permissions:\n  contents: read$")
+        uses = re.findall(r"uses: (\S+)", ci)
+        self.assertTrue(uses)
+        for action in uses:
+            self.assertRegex(action, r"@[0-9a-f]{40}$", action)
+        self.assertIn("PySide6==", ci)
+        self.assertIn("Pygments==", ci)
+        self.assertIn("ruff==", ci)
+
+
 class Versions(unittest.TestCase):
     def test_version_py_matches_the_spec(self):
         import version

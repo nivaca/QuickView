@@ -57,6 +57,11 @@ tags, are dated.
   instead of trusting the downloaded pair; `rpmkeys -K` must say
   "digests signatures OK", in `release.py` and `build-rpm.sh`, not only
   exit with 0.
+- Fixed versions of what the release and the tests fetch: `release.py`
+  runs `ruff@0.17.8`; the CI workflow only reads the repository
+  (`permissions: contents: read`, no stored credentials), its actions are
+  pinned to commits, and it installs PySide6 6.12.0, Pygments 2.21.0 and
+  ruff 0.17.8.
 
 ## 1.2.3 — 2026-12-12
 

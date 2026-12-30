@@ -61,6 +61,11 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   de fiarse de los descargados; `rpmkeys -K` tiene que decir “digests
   signatures OK”, en `release.py` y en `build-rpm.sh`, no solo salir con
   0.
+- Versiones fijas de lo que descargan la publicación y las pruebas:
+  `release.py` usa `ruff@0.17.8`; el flujo de integración continua solo
+  lee el repositorio (`permissions: contents: read`, sin credenciales
+  guardadas), sus acciones van fijadas a un commit, e instala PySide6
+  6.12.0, Pygments 2.21.0 y ruff 0.17.8.
 
 ## 1.2.3 — 2026-12-12
 
