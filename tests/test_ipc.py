@@ -101,9 +101,10 @@ class SocketPath(unittest.TestCase):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         with tempfile.TemporaryDirectory() as tmp:
             exe = os.path.join(tmp, "client")
-            subprocess.run(["rustc", "-O", "--edition", "2021", "-o", exe,
-                            os.path.join(root, "client.rs")], check=True,
-                           capture_output=True)
+            built = subprocess.run(["rustc", "-O", "--edition", "2021", "-o", exe,
+                                    os.path.join(root, "client.rs")],
+                                   capture_output=True, text=True)
+            self.assertEqual(built.returncode, 0, built.stderr)
             env = {"PATH": os.environ.get("PATH", "/usr/bin")}
             out = subprocess.run(["strace", "-f", "-e", "trace=connect", exe,
                                   "x.txt"], env=env, capture_output=True,

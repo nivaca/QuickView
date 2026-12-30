@@ -111,6 +111,11 @@ def main(argv=None) -> int:
     # aunque HOME cambie
     env = {**os.environ, "QT_QPA_PLATFORM": "offscreen",
            "PYTHONUSERBASE": os.environ.get("PYTHONUSERBASE") or site.getuserbase()}
+    # rustup's rustc is a proxy that finds its toolchain under HOME; with a
+    # home of each test's own it would find none.
+    for var, folder in (("RUSTUP_HOME", "~/.rustup"), ("CARGO_HOME", "~/.cargo")):
+        if var not in env and os.path.isdir(os.path.expanduser(folder)):
+            env[var] = os.path.expanduser(folder)
     start = time.time()
     failed: list[tuple[Path, str]] = []
     totals: dict[str, int] = {}
