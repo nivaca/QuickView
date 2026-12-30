@@ -133,6 +133,7 @@ jail like any preview; other files show their type's icon.
 | Illustrator (AI)    | Rendered as the PDF it is, in the same page view |
 | EPUB books          | Laid out as pages, Ctrl+F, chapter sidebar with page numbers |
 | HTML                | Rendered page (JS off, network blocked) — titlebar button flips to source view |
+| Fonts (TTF, OTF, TTC) | Specimen pages: name and details, the character set, sizes from 12 to 96 px, a paragraph, other scripts, and a grid of the glyphs |
 | Video / audio       | Plays inline with a seek bar               |
 | Markdown            | Rendered pages with a headings sidebar — titlebar button flips to the highlighted source |
 | Text / code / CSV   | Monospace view with syntax highlighting (first 1 MiB) |

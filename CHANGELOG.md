@@ -6,6 +6,18 @@ first entries, before there were tags, are dated.
 
 ## Unreleased
 
+### Added
+
+- **Fonts.** A TrueType or OpenType font (`.ttf`, `.otf`, and the `.ttc`
+  and `.otc` collections) opens as specimen pages in the page view: its
+  name, style, outlines, glyph count and scripts; the alphabet, figures,
+  punctuation and accented letters; the pangram from 12 to 96 px; a
+  paragraph; samples of its other scripts; and a grid of its first 1,500
+  glyphs. The font is read in the jail, from the file's own bytes, never
+  by its name. Its letters are drawn unshaped, so Arabic or Indic text
+  shows only in the grid, and colour emoji fonts (without outlines) get
+  a note in place of their glyphs.
+
 ### Fixed
 
 - Upgrading the RPM no longer prints "Failed to set unit properties on

@@ -241,9 +241,20 @@ from .markdown import (
     _mix,
 )
 
+from .fonts import (
+    FONT_MAX_BYTES,
+    FONT_MAX_GLYPHS,
+    font_info,
+    font_pages,
+)
+
 # Every name, private ones included: worker.py, the CLI helpers and the
 # tests all reach in through `renderers.<name>`.
 __all__ = [
+    "FONT_MAX_BYTES",
+    "FONT_MAX_GLYPHS",
+    "font_info",
+    "font_pages",
     "page_text",
     "DEFAULT_READING_FONT_SIZE",
     "READING_FONT_SIZE_MAX",

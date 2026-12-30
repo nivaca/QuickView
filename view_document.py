@@ -416,6 +416,43 @@ class DocumentViewMixin:
     # of that stream carries the table of contents, which is a property of
     # the layout that produced the pages and so can only be computed there.
 
+    # ---------------------------------------------------------------- font
+    # Una fuente se ve como un libro: páginas de muestra dibujadas en la
+    # jaula, con el tema de lectura. No hay texto que seleccionar.
+
+    def show_font(self, path: str):
+        avail = self.screen_avail()
+        page_w = max(int(avail.width() * 0.55) - 44, 400)
+        self._page_scale = scale = self.page_scale()
+        try:
+            st = os.stat(path)
+        except OSError as exc:
+            self.show_message(str(exc))
+            return
+
+        def page_key(i: int) -> str:
+            return cache_key(path, st, page_w, 0,
+                             f"font-{SETTINGS['book_theme']}-{i}@{scale:g}")
+
+        png0 = cache_read(page_key(0))
+        img0 = decode_frame(png0) if png0 is not None else QImage()
+        total = 0
+        if not img0.isNull():
+            try:
+                total = int(img0.text("QuickView:PageCount"))
+            except ValueError:
+                pass
+        extra = {"theme": SETTINGS["book_theme"]}
+        if total > 0:
+            log.debug("disk cache hit (font): %s", path)
+            self._pdf_show_cached(
+                path, page_key, page_w, total, img0, op="font", extra=extra
+            )
+            return
+        if png0 is not None:
+            cache_remove(page_key(0))
+        self._pdf_render(path, page_key, page_w, op="font", extra=extra)
+
     def show_epub(self, path: str):
         avail = self.screen_avail()
         page_w = max(int(avail.width() * 0.55) - 44, 400)

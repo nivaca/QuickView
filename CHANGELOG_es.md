@@ -6,6 +6,19 @@ las primeras entradas, de antes de las etiquetas, llevan fecha.
 
 ## Sin publicar
 
+### Nuevo
+
+- **Fuentes.** Una fuente TrueType u OpenType (`.ttf`, `.otf` y las
+  colecciones `.ttc` y `.otc`) se abre como páginas de muestra en la vista
+  de páginas: su nombre, estilo, contornos, número de glifos y escrituras;
+  el alfabeto, las cifras, la puntuación y las letras acentuadas; la frase
+  de muestra de 12 a 96 px; un párrafo; muestras de sus otras escrituras,
+  y una rejilla con sus primeros 1.500 glifos. La fuente se lee en la
+  jaula, de los bytes del propio archivo, nunca por su nombre. Las letras
+  se dibujan sin componer, de modo que el árabe o las escrituras índicas
+  solo aparecen en la rejilla; las fuentes de emojis en color (sin
+  contornos) muestran un aviso en lugar de sus glifos.
+
 ### Correcciones
 
 - Actualizar el RPM ya no escribe “Failed to set unit properties on

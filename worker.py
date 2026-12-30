@@ -349,7 +349,25 @@ def op_anim(job, src, fd, out):
         raise RuntimeError("no frames decoded")
 
 
+def op_font(job, src, fd, out):
+    # Una fuente como páginas de muestra: FreeType la lee aquí dentro, y
+    # el demonio solo recibe imágenes.
+    first = True
+    for count, png in renderers.font_pages(
+        fd, job["page_w"], job["max_pages"], job.get("start", 0),
+        job.get("theme", renderers.DEFAULT_BOOK_THEME),
+        job.get("scale", 1.0),
+    ):
+        if first:
+            out.header(count, kind="pages")
+            first = False
+        out.frame(png)
+    if first:
+        raise RuntimeError("nothing to render")
+
+
 OPS = {
+    "font": op_font,
     "image": op_image,
     "pdf": op_pdf,
     "text": op_text,

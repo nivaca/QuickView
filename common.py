@@ -109,6 +109,13 @@ SUITE_ONLY_MIMES = (
 # in the jail like every other one) and the highlighted source, with the
 # titlebar button flipping between them the way it does for HTML.
 MARKDOWN_MIMES = ("text/markdown", "text/x-markdown")
+# TrueType, OpenType and their collections; old and new names of each.
+FONT_MIMES = (
+    "font/ttf", "font/otf", "font/collection", "font/sfnt",
+    "application/x-font-ttf", "application/x-font-otf",
+    "application/vnd.ms-opentype", "application/font-sfnt",
+)
+FONT_EXTENSIONS = {".ttf", ".otf", ".ttc", ".otc"}
 MARKDOWN_EXTENSIONS = {".md", ".markdown", ".mdown", ".mkd", ".mkdn"}
 
 # Spreadsheets take a different route from the rest of OFFICE_MIMES: a

@@ -65,6 +65,8 @@ from common import (
     clear_cache,
     EPUB_EXTENSIONS,
     EPUB_MIMES,
+    FONT_EXTENSIONS,
+    FONT_MIMES,
     human_size,
     LAYERED_EXTENSIONS,
     LEGACY_SPREADSHEET_MIMES,
@@ -753,6 +755,7 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
                 "video": lambda: self.show_media(path, video=True),
                 "audio": lambda: self.show_media(path, video=False),
                 "epub": lambda: self.show_epub(path),
+                "font": lambda: self.show_font(path),
                 "archive": lambda: self.show_archive(path, mime),
                 "sheets": lambda: self.show_sheets(path, mime),
                 "office": lambda: self.show_office(path, mime),
@@ -804,6 +807,8 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
             return "audio", mime
         if mime in EPUB_MIMES or ext in EPUB_EXTENSIONS:
             return "epub", mime
+        if mime in FONT_MIMES or ext in FONT_EXTENSIONS:
+            return "font", mime
         if mime in ARCHIVE_MIMES or ext in ARCHIVE_EXTENSIONS:
             return "archive", mime
         if mime in SPREADSHEET_MIMES or ext in SPREADSHEET_EXTENSIONS or (
