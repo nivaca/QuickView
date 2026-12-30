@@ -353,7 +353,8 @@ class MediaSession(QObject):
             )
             return
         try:
-            media_fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
+            # Como SandboxJob: un FIFO puesto en su lugar no bloquea la ventana.
+            media_fd = open_regular(path)
         except OSError as exc:
             parent.close()
             child.close()
@@ -477,7 +478,8 @@ class MediaSession(QObject):
                 return
             try:
                 msg = json.loads(bytes(self._buf[4:4 + n]))
-            except ValueError:
+            except (ValueError, RecursionError):
+                # RecursionError: JSON anidado miles de niveles.
                 self.stop()
                 return
             del self._buf[:4 + n]
@@ -686,7 +688,8 @@ class SandboxJob(QObject):
             if self._header is None:
                 try:
                     self._header = json.loads(payload)
-                except ValueError:
+                except (ValueError, RecursionError):
+                    # A worker is untrusted: deep nesting is just malformed.
                     self._finish(False, "malformed worker header")
                     return
                 if not isinstance(self._header, dict):
@@ -695,7 +698,8 @@ class SandboxJob(QObject):
                     return
                 self.header = self._header
                 if not self._header.get("ok"):
-                    self._finish(False, self._header.get("error", "failed"))
+                    # El error se muestra: siempre texto, aunque llegue otra cosa.
+                    self._finish(False, str(self._header.get("error", "failed")))
                     return
                 continue
             self._on_frame(payload)

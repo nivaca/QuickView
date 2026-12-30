@@ -225,6 +225,54 @@ class WorkerAnswers(unittest.TestCase):
         job._readable()
         self.assertEqual(results, [(False, "malformed worker header")])
 
+    def header_job(self):
+        import socket
+        from PySide6.QtCore import QTimer
+        ours, theirs = socket.socketpair()
+        self.addCleanup(ours.close)
+        self.addCleanup(theirs.close)
+
+        class Worker:
+            sock = ours
+
+        job = sandbox.SandboxJob.__new__(sandbox.SandboxJob)
+        results = []
+        job._done, job._complete, job._header, job.header = False, False, None, {}
+        job._buf, job._worker, job._timeout_ms = bytearray(), Worker(), 1000
+        job._watchdog = QTimer()
+        job._on_frame = lambda data: None
+        job._finish = lambda ok, error="": results.append((ok, error))
+        return job, theirs, results
+
+    def test_a_deeply_nested_header_fails_the_job(self):
+        job, theirs, results = self.header_job()
+        payload = b"[" * 100000 + b"]" * 100000
+        theirs.sendall(len(payload).to_bytes(4, "big") + payload)
+        # 200 KB: each call reads what the socket has, until the job ends.
+        for _ in range(1000):
+            if results:
+                break
+            job._readable()
+        self.assertEqual(results, [(False, "malformed worker header")])
+
+    def test_an_error_that_is_not_text_becomes_text(self):
+        job, theirs, results = self.header_job()
+        payload = b'{"ok": false, "error": {"x": 1}}'
+        theirs.sendall(len(payload).to_bytes(4, "big") + payload)
+        job._readable()
+        self.assertEqual(results, [(False, "{'x': 1}")])
+
+    def test_the_media_file_is_opened_as_a_regular_file(self):
+        # A FIFO in place of the film: refused at once, not waited on.
+        import inspect
+        source = inspect.getsource(sandbox.MediaSession)
+        self.assertIn("open_regular(path)", source)
+        fifo = os.path.join(tempfile.mkdtemp(), "film.mp4")
+        self.addCleanup(lambda: os.path.exists(fifo) and os.unlink(fifo))
+        os.mkfifo(fifo)
+        with self.assertRaises(OSError):
+            sandbox.open_regular(fifo)
+
     def test_player_times_are_bounded_ints(self):
         for value, want in ((5, 5), (-3, 0), (2**40, 2**31 - 1), ("7", 0),
                             (None, 0), (True, 0), (float("inf"), 0), (1.9, 1)):

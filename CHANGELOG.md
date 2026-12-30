@@ -62,6 +62,10 @@ tags, are dated.
   (`permissions: contents: read`, no stored credentials), its actions are
   pinned to commits, and it installs PySide6 6.12.0, Pygments 2.21.0 and
   ruff 0.17.8.
+- A worker's reply nested thousands of levels deep, or an error that is
+  not text, fails the job cleanly instead of raising inside Qt and waiting
+  for the watchdog; the player opens the media file as `SandboxJob` does,
+  refusing a FIFO put in its place instead of blocking the window.
 
 ## 1.2.3 — 2026-12-12
 

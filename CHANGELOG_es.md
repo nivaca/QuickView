@@ -66,6 +66,11 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
   lee el repositorio (`permissions: contents: read`, sin credenciales
   guardadas), sus acciones van fijadas a un commit, e instala PySide6
   6.12.0, Pygments 2.21.0 y ruff 0.17.8.
+- Una respuesta de un trabajador anidada miles de niveles, o un error que
+  no es texto, hace fallar el trabajo limpiamente en vez de lanzar una
+  excepción dentro de Qt y esperar al vigilante; el reproductor abre el
+  archivo multimedia como `SandboxJob`, y rechaza un FIFO puesto en su
+  lugar en vez de bloquear la ventana.
 
 ## 1.2.3 — 2026-12-12
 
