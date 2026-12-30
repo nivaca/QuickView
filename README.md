@@ -145,6 +145,11 @@ jail like any preview; other files show their type's icon.
 | Folders             | Item count and contents listing            |
 | Everything else     | Icon, type, size and modified date         |
 
+From a terminal, `quickview FILE...` previews files; `quickview -- FILE...`
+takes every argument after `--` as a file, also one whose name starts with
+`-`. Qt gets none of these arguments, so a file named like one of its
+options (`-platformpluginpath`, `-stylesheet`) is only a file.
+
 ## Keys (while the preview is open)
 
 | Key             | Action                                   |
@@ -244,10 +249,13 @@ Image decodes are cached in two tiers (the `quicklookd` model):
   paging back with ← → skips decoding entirely.
 - **Disk** — `~/.cache/quickview/previews/` (PNG entries, and the grid of
   an old `.xls` LibreOffice converted; capped at 256 MiB,
-  pruned oldest-first). Keys embed the file's mtime + size, so a changed
-  file re-renders automatically — no stale previews.
+  pruned oldest-first). Keys embed the file's mtime, size, change time and
+  inode, so a changed file re-renders automatically — no stale previews,
+  even for a file rewritten with its old date put back.
 
-Clear it with `quickview --clear-cache`.
+The cache holds a picture of every document previewed, so it is yours
+alone: its folders are `0700` and its entries `0600`. Clear it with
+`quickview --clear-cache`.
 
 ## Sandboxed rendering
 
@@ -489,7 +497,9 @@ Honest list — these are the reads that never reach a jail:
 
 - **HTML** (`QtWebEngine`) — hardened rather than jailed by us: JavaScript
   and plugins disabled, every request outside `file:`/`data:` blocked (no
-  phoning home), off-the-record profile. Untrusted markup is parsed in
+  phoning home), off-the-record profile. A link to another scheme
+  (`smb:`, `mailto:`, an app's own) does nothing when clicked, rather than
+  going to the desktop's handler. Untrusted markup is parsed in
   Chromium's own renderer process, which has its own sandbox; putting it in
   ours would be strictly worse. `QUICKVIEW_STRICT_SANDBOX=1` drops HTML to
   the plain source view if you would rather not rely on that.
@@ -500,7 +510,10 @@ Honest list — these are the reads that never reach a jail:
   involved on that path — the file is shown uncoloured.
 - **MIME sniffing** and the file-type icon — Qt reads magic bytes to decide
   which of the above applies. Bounded matching, no decoding.
-- **The workers' own PNG output**, which the daemon decodes to display. A
+- **The workers' own PNG output**, which the daemon decodes to display (the
+  thumbnail inside an office document too: the worker decodes it and sends
+  a PNG of its own). File names and a document's titles are shown as plain
+  text, never as Qt rich text, which would load the images they name. A
   compromised worker could aim a malformed PNG at the daemon's decoder —
   one hardened format instead of every format Qt supports, but not zero.
   The same decoder runs on disk cache entries, and those live in
@@ -514,6 +527,10 @@ Honest list — these are the reads that never reach a jail:
   `journalctl --user -u quickview -e -f`
 - `~/.local/share/quickview/crash.log` — faulthandler tracebacks if a
   native crash (e.g. inside a Qt decoder) takes the process down.
+
+The folder is `0700` and the logs `0600`, since they name every file
+previewed. Each message is one line: a newline or another control
+character in a file name is written as `\x0a` and the like.
 
 The log records failures and one line per preview by default. Before
 reporting a bug, turn the detail up — cache hits, worker lifecycle, render
@@ -914,7 +931,7 @@ at once (as many as there are processors; `-j N` changes it, `-v` shows
 each file as it ends, and names such as `test_zoom` or `test_*pdf*` pick
 files), with its own home, temporary and runtime folders and
 `QT_QPA_PLATFORM=offscreen`. It exits with 1 if any test fails, and shows
-the output of the files that failed. About 500 checks, about thirteen
+the output of the files that failed. About 630 checks, about twenty
 seconds (the slowest file's time), no display needed.
 
 They also run one after the other with unittest:
