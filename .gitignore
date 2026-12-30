@@ -14,3 +14,4 @@ macos-parity-*.md
 
 # Built packages (packaging/build-rpm.sh puts the RPM and the Zip bundle here)
 dist/
+local-only/
