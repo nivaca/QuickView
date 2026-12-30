@@ -14,7 +14,7 @@
 %global debug_package %{nil}
 
 Name:           quickview
-Version:        1.2.3
+Version:        1.2.4
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -161,6 +161,58 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Tue Dec 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.4-1
+- File names and a document's titles are shown as text, never as markup
+- The thumbnail embedded in an office document (docProps/thumbnail.jpeg
+  and the like) is decoded and encoded again as PNG in the jail, at most
+  2048 px a side; the daemon used to decode the document's own bytes
+- Qt no longer reads options from the command line: quickview * in a
+  folder with files named -platformpluginpath and the like could make it
+  load a plugin from there
+- The preview cache (~/.cache/quickview) and the logs
+  (~/.local/share/quickview) are readable by their owner alone: folders
+  0700, files 0600, those an older version left open included
+- Without XDG_RUNTIME_DIR (or with a relative one), the daemon's socket
+  is in /run/user/UID, never in /tmp, where another account could create
+  it first and receive the paths of the files previewed
+  (ipc.runtime_dir, install.py, client.rs)
+- The HTML preview refuses links of unknown schemes (smb:, mailto:,
+  another program's own) and any navigation to a page that is not local:
+  a click in a hostile page used to hand such a link to the desktop
+- A file rewritten with the same size and its old modification time put
+  back (touch -d) no longer shows the previous file's cached preview:
+  the cache key also holds the change time and the inode
+- Log messages stay on one line: a newline or another control character
+  in a file name or in a worker's error is written as \x0a and the like
+  in quickview.log and the journal, so a name cannot add a line of its
+  own; bytes that are not UTF-8 are written as \udcNN
+- A % in a setting (reading_font = 100%) no longer stops the settings,
+  and the daemon with them, from loading; a quickview.conf that is not
+  UTF-8 gives the defaults instead of an error, and saving from the
+  settings window keeps its bytes
+- Releases: packaging/release.py checks again, right before and right
+  after build-rpm.sh, that the tree is clean and at the tag, so a file
+  written during the tests cannot go into signed packages that differ
+  from the tag; build-rpm.sh refuses a symbolic link among the files,
+  whose target the ZIP would have packed
+- The check of a published release compares the public key and
+  SHA256SUMS that GitHub serves with the ones made here, byte for byte,
+  instead of trusting the downloaded pair; rpmkeys -K must say "digests
+  signatures OK", in release.py and build-rpm.sh, not only exit with 0
+- Fixed versions of what the release and the tests fetch: release.py
+  runs ruff@0.17.8; the CI workflow only reads the repository
+  (permissions: contents: read, no stored credentials), its actions are
+  pinned to commits, and it installs PySide6 6.12.0, Pygments 2.21.0 and
+  ruff 0.17.8
+- A worker's reply nested thousands of levels deep, or an error that is
+  not text, fails the job cleanly instead of raising inside Qt and
+  waiting for the watchdog; the player opens the media file as
+  SandboxJob does, refusing a FIFO put in its place instead of blocking
+  the window
+- install.py gives pkill -f the checkout's folder as a literal, when
+  installing and uninstalling: a |, . or + in its name was read as a
+  regex, and could stop other programs than this checkout's daemon
+
 * Sat Dec 12 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.2.3-1
 - Page Down and Page Up scroll the document
 - ./install.py stopped with "Failed to enable unit … is masked" when the
