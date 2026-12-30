@@ -22,7 +22,7 @@ y deteniéndose en lo primero que falle:
    el lint pasan.
 2. Sube la versión de packaging/quickview.spec (Version, Release 1, una
    entrada de %changelog hecha con los titulares de Unreleased) y cambia
-   "Unreleased" por "VERSION — fecha"; hace el commit "Release VERSION" y pone
+   "Unreleased" por "VERSION — fecha"; hace el commit "Version VERSION" y pone
    la etiqueta vVERSION, en local, firmada con la clave (git tag --sign), que
    luego comprueba (git tag --verify).
 3. Construye los RPM con build-rpm.sh --sign. La clave es aquella cuya mitad
@@ -636,8 +636,8 @@ def main() -> int:
             fh.write(new_changelog)
         with open(VERSION_FILE, "w", encoding="utf-8") as fh:
             fh.write(new_version_file)
-        message = f"Release {version}\n\n" + "\n".join(
-            f"- {line}" for line in info["lines"])
+        # Una línea, como todos los commits del proyecto.
+        message = f"Version {version}"
         run(["git", "commit", "-q", "-m", message, "--", SPEC, CHANGELOG,
              VERSION_FILE])
         try:

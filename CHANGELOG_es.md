@@ -1,10 +1,8 @@
 # Registro de cambios
 
-Los cambios notables de QuickView. El formato sigue [Keep a
-Changelog][kac]; cada versión tiene una etiqueta firmada (vX.Y.Z), y las
-primeras entradas, de antes de las etiquetas, llevan fecha.
-
-[kac]: https://keepachangelog.com/en/1.1.0/
+Los cambios notables de QuickView. Cada versión tiene una etiqueta firmada
+(vX.Y.Z), y sus paquetes están en https://github.com/nivaca/QuickView/releases;
+las primeras entradas, de antes de las etiquetas, llevan fecha.
 
 ## Sin publicar
 
@@ -78,7 +76,7 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 
 ## 1.2.3 — 2026-12-12
 
-### Añadido
+### Nuevo
 
 - **Re Pág y Av Pág desplazan el documento** una pantalla: las páginas
   de un PDF, de un documento de oficina, de un libro o de un Markdown, y
@@ -88,7 +86,7 @@ primeras entradas, de antes de las etiquetas, llevan fecha.
 
 ### Correcciones
 
-- `./install.py` se detenía con «Failed to enable unit … is masked»
+- `./install.py` se detenía con “Failed to enable unit … is masked”
   cuando el vigía de Dolphin (`quickview-dolphin-watch.service`) estaba
   enmascarado a mano. Ahora deja así el vigía enmascarado, lo dice y
   termina la instalación; `./uninstall.py` tampoco quita ya la máscara.

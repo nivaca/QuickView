@@ -380,7 +380,7 @@ def build_client() -> None:
 # --------------------------------------------------------------- archivos
 
 def write_desktop_files(files: dict[str, Path]) -> None:
-    """El menú de servicio de Dolphin («Quick Look») y la ventana de configuración."""
+    """El menú de servicio de Dolphin (“Quick Look”) y la ventana de configuración."""
     template = Path(DIR, "quickview-servicemenu.desktop").read_text(encoding="utf-8")
     files["menu"].parent.mkdir(parents=True, exist_ok=True)
     # An older install symlinked this path to the template in the checkout:

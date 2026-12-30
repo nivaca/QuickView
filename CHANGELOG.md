@@ -1,10 +1,8 @@
 # Changelog
 
-Notable changes to QuickView. Format follows [Keep a Changelog][kac]; each
-version has a signed tag (vX.Y.Z), and the first entries, before there were
-tags, are dated.
-
-[kac]: https://keepachangelog.com/en/1.1.0/
+All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
+and its packages are at https://github.com/nivaca/QuickView/releases; the
+first entries, before there were tags, are dated.
 
 ## Unreleased
 

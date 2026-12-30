@@ -235,7 +235,7 @@ copr-cli get nivaca/quickview          # project settings
 Automated: =packaging/release.py X.Y.Z= (try =--dry-run= first). By hand:
 - [ ] =rpmdev-bumpspec -n X.Y.Z -c "..." packaging/quickview.spec=
 - [ ] Update CHANGELOG.md
-- [ ] =git commit -am "Release X.Y.Z" && git tag -s vX.Y.Z -m "QuickView X.Y.Z" && git push --tags=
+- [ ] =git commit -am "Version X.Y.Z" && git tag -s vX.Y.Z -m "QuickView X.Y.Z" && git push --tags=
       (a signed tag)
 - [ ] =packaging/build-rpm.sh --sign=FINGERPRINT= (clean tree; the key of
       =packaging/RPM-GPG-KEY-quickview=)
