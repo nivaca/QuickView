@@ -339,7 +339,7 @@ def _pages_via_office_suite(fd: int, page_w: int, max_pages: int, start: int = 0
         if not kind:
             raise RuntimeError("not a document LibreOffice is used for")
         with tempfile.TemporaryDirectory(prefix="qv-office-") as tmp:
-            pdf = _suite_convert(fh, kind, pdf_target(kind, comments), tmp)
+            pdf = _convert_pdf(fh, kind, comments, tmp)
             yield from render_pdf(pdf, page_w, max_pages, start, scale)
 
 
@@ -356,13 +356,32 @@ def _text_via_office_suite(fd: int, page_w: int, max_pages: int,
         if not kind:
             raise RuntimeError("not a document LibreOffice is used for")
         with tempfile.TemporaryDirectory(prefix="qv-office-") as tmp:
-            pdf = _suite_convert(fh, kind, pdf_target(kind, comments), tmp)
+            pdf = _convert_pdf(fh, kind, comments, tmp)
             pdf_fd = os.open(pdf, os.O_RDONLY)
             try:
                 return page_text(pdf, pdf_fd, list(range(max_pages)), page_w,
                                  max_pages)
             finally:
                 os.close(pdf_fd)
+
+
+def _convert_pdf(fh, kind: str, comments: bool, tmp: str) -> str:
+    """The document as a PDF, with its comments in the margin if wanted.
+
+    A LibreOffice built without a GUI (the "-nogui" packages) cannot lay
+    out that margin and refuses the whole export; the plain PDF is made
+    then, so the document still shows, without its comments."""
+    import sys
+
+    target = pdf_target(kind, comments)
+    try:
+        return _suite_convert(fh, kind, target, tmp)
+    except RuntimeError as exc:
+        if target == "pdf" or "timed out" in str(exc):
+            raise  # nothing simpler to try, or no time left for it
+        print("office: no margin for the comments (%s); plain PDF" % exc,
+              file=sys.stderr)
+    return _suite_convert(fh, kind, "pdf", tmp)
 
 
 def _suite_convert(fh, kind: str, target: str, tmp: str) -> str:

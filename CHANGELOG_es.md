@@ -14,6 +14,11 @@ las primeras entradas, de antes de las etiquetas, llevan fecha.
   vigilante para reiniciarlos, y se salta una unidad enmascarada. La
   actualización desde la 1.2.4 lo escribe una vez más, desde el guion de
   la propia 1.2.4.
+- Un documento de texto con comentarios muestra sus páginas también con
+  un LibreOffice sin interfaz gráfica (los paquetes `-nogui` de Debian y
+  Ubuntu): estos no saben poner los comentarios en el margen y rechazaban
+  el PDF entero, así que la vista previa caía en la maquetación propia;
+  ahora las páginas llegan sin el margen.
 
 ## 1.2.4 — 2026-12-29
 

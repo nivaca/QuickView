@@ -13,6 +13,11 @@ first entries, before there were tags, are dated.
   the Dolphin watch: the package marks the daemon and the watch to restart
   itself, and skips a masked unit. The upgrade from 1.2.4 prints it once
   more, from 1.2.4's own scriptlet.
+- A text document with comments shows its pages with a LibreOffice built
+  without a GUI too (the `-nogui` packages of Debian and Ubuntu): those
+  cannot put the comments in the margin and refused the whole PDF, so
+  the preview fell back to the built-in layout; now the pages come
+  without the margin.
 
 ## 1.2.4 — 2026-12-29
 

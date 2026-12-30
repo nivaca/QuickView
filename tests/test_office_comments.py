@@ -130,6 +130,39 @@ class Target(unittest.TestCase):
             self.assertEqual(r_suite.pdf_target(kind, True), "pdf", kind)
 
 
+class NoMargin(unittest.TestCase):
+    """A LibreOffice without a GUI refuses the margin: the plain PDF then."""
+
+    def convert(self, fails):
+        tried = []
+
+        def fake(fh, kind, target, tmp):
+            tried.append(target)
+            if fails(target):
+                raise RuntimeError("no PDF produced (exit 1) … Io Class:Write")
+            return os.path.join(tmp, "doc.pdf")
+        with unittest.mock.patch.object(r_suite, "_suite_convert", fake), \
+                unittest.mock.patch("sys.stderr"):
+            try:
+                return r_suite._convert_pdf(None, ".odt", True, "/t"), tried
+            except RuntimeError:
+                return None, tried
+
+    def test_the_plain_pdf_when_the_margin_fails(self):
+        pdf, tried = self.convert(lambda t: t != "pdf")
+        self.assertEqual(pdf, "/t/doc.pdf")
+        self.assertEqual(tried, [r_suite._PDF_WITH_COMMENTS, "pdf"])
+
+    def test_the_margin_when_it_works(self):
+        pdf, tried = self.convert(lambda t: False)
+        self.assertEqual(tried, [r_suite._PDF_WITH_COMMENTS])
+
+    def test_a_document_that_fails_anyway_fails(self):
+        pdf, tried = self.convert(lambda t: True)
+        self.assertIsNone(pdf)
+        self.assertEqual(tried, [r_suite._PDF_WITH_COMMENTS, "pdf"])
+
+
 class Setting(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
