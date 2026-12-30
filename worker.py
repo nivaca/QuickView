@@ -366,8 +366,15 @@ def op_font(job, src, fd, out):
         raise RuntimeError("nothing to render")
 
 
+def op_fontinfo(job, src, fd, out):
+    # otfinfo -i, run aquí dentro sobre el descriptor; vuelve como texto.
+    out.header(1)
+    out.json(renderers.font_otfinfo(fd, str(job.get("name") or "font")))
+
+
 OPS = {
     "font": op_font,
+    "fontinfo": op_fontinfo,
     "image": op_image,
     "pdf": op_pdf,
     "text": op_text,

@@ -17,6 +17,12 @@ first entries, before there were tags, are dated.
   by its name. Its letters are drawn unshaped, so Arabic or Indic text
   shows only in the grid, and colour emoji fonts (without outlines) get
   a note in place of their glyphs.
+- **More info…** on a font shows what `otfinfo -i` says of it (names,
+  version, vendor, copyright, licence), when `otfinfo` (lcdf-typetools) is
+  installed, from the distribution or from TeX Live under `/opt/texlive`;
+  the button then reads "Specimen" and goes back to the pages. otfinfo
+  runs in the jail, on the file's descriptor; TeX Live's copy is bound
+  into it read-only.
 
 ### Fixed
 

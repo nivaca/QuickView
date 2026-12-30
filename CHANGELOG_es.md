@@ -18,6 +18,12 @@ las primeras entradas, de antes de las etiquetas, llevan fecha.
   se dibujan sin componer, de modo que el árabe o las escrituras índicas
   solo aparecen en la rejilla; las fuentes de emojis en color (sin
   contornos) muestran un aviso en lugar de sus glifos.
+- **More info…** en una fuente muestra lo que dice de ella `otfinfo -i`
+  (nombres, versión, fabricante, derechos, licencia), si `otfinfo`
+  (lcdf-typetools) está instalado, de la distribución o de TeX Live en
+  `/opt/texlive`; el botón pasa a decir “Specimen” y vuelve a las
+  páginas. otfinfo corre en la jaula, sobre el descriptor del archivo; la
+  copia de TeX Live se monta en ella solo para lectura.
 
 ### Correcciones
 

@@ -173,6 +173,8 @@ class QuickView(ImageViewMixin, DocumentViewMixin, MediaViewMixin,
         self._html_rendered = True  # HTML mode: rendered page vs. source
         self._md_rendered = True    # Markdown mode: rendered pages vs. source
         self._office_text = False   # office mode: thumbnail vs. extracted text
+        self._font_info_path = None  # la fuente cuyo "otfinfo -i" se muestra
+        self._otfinfo = None         # otfinfo's path, "" if none; looked up once
         self._office_doc = None     # (path, payload) so the toggle is instant
         self._toc_entries = []   # chapters/bookmarks of the open document
         self._toc_sidebar = None  # the tree widget, while one is showing

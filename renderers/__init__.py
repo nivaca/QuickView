@@ -245,7 +245,9 @@ from .fonts import (
     FONT_MAX_BYTES,
     FONT_MAX_GLYPHS,
     font_info,
+    font_otfinfo,
     font_pages,
+    OTFINFO_IN_JAIL,
 )
 
 # Every name, private ones included: worker.py, the CLI helpers and the
@@ -254,7 +256,9 @@ __all__ = [
     "FONT_MAX_BYTES",
     "FONT_MAX_GLYPHS",
     "font_info",
+    "font_otfinfo",
     "font_pages",
+    "OTFINFO_IN_JAIL",
     "page_text",
     "DEFAULT_READING_FONT_SIZE",
     "READING_FONT_SIZE_MAX",

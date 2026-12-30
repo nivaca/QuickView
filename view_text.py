@@ -32,6 +32,8 @@ from PySide6.QtWidgets import (
 from common import (
     human_size,
     log,
+    FONT_EXTENSIONS,
+    FONT_MIMES,
     MARKDOWN_EXTENSIONS,
     MARKDOWN_MIMES,
     OFFICE_MIMES,
@@ -220,6 +222,9 @@ class TextViewMixin:
                 return
         elif mime in MARKDOWN_MIMES or ext in MARKDOWN_EXTENSIONS:
             self._md_rendered = not self._md_rendered
+        elif mime in FONT_MIMES or ext in FONT_EXTENSIONS:
+            # Las páginas de muestra o el texto de otfinfo, de este archivo.
+            self._font_info_path = None if self._font_info_path == path else path
         else:
             self._html_rendered = not self._html_rendered
         self.show_file(path)

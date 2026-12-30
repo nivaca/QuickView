@@ -116,6 +116,32 @@ FONT_MIMES = (
     "application/vnd.ms-opentype", "application/font-sfnt",
 )
 FONT_EXTENSIONS = {".ttf", ".otf", ".ttc", ".otc"}
+# Where otfinfo lives when it is not on the daemon's PATH: TeX Live's own
+# installer puts it there, and systemd starts the daemon without it.
+OTFINFO_GLOBS = ("/opt/texlive/*/bin/*/otfinfo",
+                 "/usr/local/texlive/*/bin/*/otfinfo")
+
+
+def otfinfo_tool() -> str:
+    """The otfinfo executable (lcdf-typetools), real path, or "".
+
+    The daemon never runs it: it is bound into the jail, where the worker
+    runs it on the font's descriptor."""
+    import glob
+    import shutil
+
+    found = shutil.which("otfinfo")
+    if not found:
+        # La versión más nueva de TeX Live primero (2026 antes que 2025).
+        for pattern in OTFINFO_GLOBS:
+            hits = sorted(glob.glob(pattern), reverse=True)
+            if hits:
+                found = hits[0]
+                break
+    if not found:
+        return ""
+    found = os.path.realpath(found)
+    return found if os.path.isfile(found) and os.access(found, os.X_OK) else ""
 MARKDOWN_EXTENSIONS = {".md", ".markdown", ".mdown", ".mkd", ".mkdn"}
 
 # Spreadsheets take a different route from the rest of OFFICE_MIMES: a

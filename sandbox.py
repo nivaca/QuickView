@@ -45,6 +45,7 @@ from common import (
     log,
     MAX_FRAME_BYTES,
     MEDIA_SLOTS,
+    otfinfo_tool,
     SETTINGS,
     WORKER_HELPER,
 )
@@ -112,6 +113,17 @@ def _toplevel_binds() -> list:
     return flags
 
 
+def _tool_binds() -> list:
+    """otfinfo, when it lives outside /usr (TeX Live in /opt): the one file,
+    read-only, at the path the worker looks for. It needs only libc."""
+    from renderers.fonts import OTFINFO_IN_JAIL
+
+    tool = otfinfo_tool()
+    if not tool or tool.startswith("/usr/"):
+        return []
+    return ["--ro-bind", tool, OTFINFO_IN_JAIL]
+
+
 def sandbox_flags(bwrap: str) -> list:
     """The jail every helper runs in: read-only /usr + this app dir, no
     network, no writes, no capabilities, its own everything."""
@@ -124,6 +136,7 @@ def sandbox_flags(bwrap: str) -> list:
         "--tmpfs", "/tmp",
         "--ro-bind", APP_DIR, APP_DIR,
         *_font_binds(),
+        *_tool_binds(),
         "--unshare-all",
         "--cap-drop", "ALL",
         "--die-with-parent",
