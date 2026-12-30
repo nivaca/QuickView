@@ -110,5 +110,53 @@ class Files(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(repo, "build")))
 
 
+@unittest.skipUnless(shutil.which("rpmspec"), "rpm-build not installed")
+@unittest.skipUnless(os.path.isdir("/run/systemd/system"), "no systemd here")
+class Scriptlets(unittest.TestCase):
+    """An upgrade marks the user units to restart, but not a masked one."""
+
+    def section(self, name):
+        text = subprocess.run(["rpmspec", "-P", os.path.join(ROOT, "packaging",
+                                                         "quickview.spec")],
+                              capture_output=True, text=True, check=True).stdout
+        start = text.index(f"\n%{name}\n") + len(name) + 2
+        end = text.index("\n%", start)
+        return text[start:end]
+
+    def run_section(self, name):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = os.path.join(tmp, "calls")
+            fake = os.path.join(tmp, "systemctl")
+            with open(fake, "w") as fh:
+                fh.write(f"""#!/bin/sh
+echo "$*" >> {log}
+case "$*" in
+    "list-units user@* --legend=no") echo "  user@1000.service loaded active running User Manager for UID 1000" ;;
+    *is-enabled\ quickview-dolphin-watch.service) echo masked; exit 1 ;;
+    *is-enabled*) echo enabled ;;
+    *set-property\ quickview-dolphin-watch.service*) echo "Unit is masked." >&2; exit 1 ;;
+esac
+""")
+            os.chmod(fake, 0o755)
+            done = subprocess.run(["sh", "-c", self.section(name), "sh", "2"],
+                                  env={"PATH": f"{tmp}:/usr/bin:/bin"},
+                                  capture_output=True, text=True)
+            with open(log) as fh:
+                calls = fh.read().splitlines()
+        return done, calls
+
+    def test_postun_skips_a_masked_watch(self):
+        done, calls = self.run_section("postun")
+        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "", ""))
+        marked = [c for c in calls if "set-property" in c]
+        self.assertEqual(marked, ["--user -M 1000@ set-property quickview.service "
+                                  "Markers=+needs-restart"])
+
+    def test_post_skips_it_too(self):
+        done, calls = self.run_section("post")
+        self.assertEqual((done.stdout, done.stderr), ("", ""))
+        self.assertFalse([c for c in calls if "set-property quickview-dolphin-watch" in c])
+
+
 if __name__ == "__main__":
     unittest.main()

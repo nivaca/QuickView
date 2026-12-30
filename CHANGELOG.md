@@ -4,6 +4,16 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
+## Unreleased
+
+### Fixed
+
+- Upgrading the RPM no longer prints "Failed to set unit properties on
+  quickview-dolphin-watch.service: Unit … is masked" for a user who masked
+  the Dolphin watch: the package marks the daemon and the watch to restart
+  itself, and skips a masked unit. The upgrade from 1.2.4 prints it once
+  more, from 1.2.4's own scriptlet.
+
 ## 1.2.4 — 2026-12-29
 
 ### Fixed

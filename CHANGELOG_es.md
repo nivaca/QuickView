@@ -4,6 +4,17 @@ Los cambios notables de QuickView. Cada versión tiene una etiqueta firmada
 (vX.Y.Z), y sus paquetes están en https://github.com/nivaca/QuickView/releases;
 las primeras entradas, de antes de las etiquetas, llevan fecha.
 
+## Sin publicar
+
+### Correcciones
+
+- Actualizar el RPM ya no escribe “Failed to set unit properties on
+  quickview-dolphin-watch.service: Unit … is masked” para quien enmascaró
+  el vigilante de Dolphin: el paquete marca él mismo el demonio y el
+  vigilante para reiniciarlos, y se salta una unidad enmascarada. La
+  actualización desde la 1.2.4 lo escribe una vez más, desde el guion de
+  la propia 1.2.4.
+
 ## 1.2.4 — 2026-12-29
 
 ### Correcciones

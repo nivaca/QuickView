@@ -13,6 +13,22 @@
 # stripped; there is no debug information to split out of it.
 %global debug_package %{nil}
 
+# Marks the daemon and the Dolphin watch to be restarted by every logged-in
+# user's systemd, as systemd-update-helper mark-restart-user-units does,
+# but skipping a unit the user masked: systemd refuses to mark one, and
+# says so on every upgrade.
+%global mark_restart_user_units \
+if [ -d /run/systemd/system ]; then \
+    for user in $(systemctl list-units 'user@*' --legend=no 2>/dev/null | awk 'match($0, /user@[0-9]+[.]service/) { print substr($0, RSTART + 5, RLENGTH - 13) }'); do \
+        for unit in quickview.service quickview-dolphin-watch.service; do \
+            case "$(systemctl --user -M "$user@" is-enabled "$unit" 2>/dev/null)" in \
+                masked|masked-runtime) continue ;; \
+            esac \
+            SYSTEMD_BUS_TIMEOUT=15s systemctl --user -M "$user@" set-property "$unit" Markers=+needs-restart >/dev/null 2>&1 || : \
+        done \
+    done \
+fi
+
 Name:           quickview
 Version:        1.2.4
 Release:        1%{?dist}
@@ -131,8 +147,8 @@ if [ -e %{_localstatedir}/lib/rpm-state/%{name}/enable-dolphin-watch ]; then
     systemctl --no-reload --global preset quickview-dolphin-watch.service >/dev/null 2>&1 || :
     rm -rf %{_localstatedir}/lib/rpm-state/%{name}
 fi
-if [ $1 -ge 2 ] && [ -x %{_prefix}/lib/systemd/systemd-update-helper ]; then
-    %{_prefix}/lib/systemd/systemd-update-helper mark-restart-user-units quickview.service quickview-dolphin-watch.service || :
+if [ $1 -ge 2 ]; then
+%{mark_restart_user_units}
 fi
 
 %preun
@@ -141,9 +157,12 @@ fi
 # An upgrade restarts a running daemon, so it runs the new code at once
 # rather than at the next login. %postun runs from the package being
 # replaced, so the new one also marks it here, which covers an upgrade
-# from a version without the %postun. Only a running unit is restarted.
+# from a version without the %postun. Only a running unit is restarted,
+# and a masked one is left alone (%%mark_restart_user_units, above).
 %postun
-%systemd_user_postun_with_restart quickview.service quickview-dolphin-watch.service
+if [ $1 -ge 1 ]; then
+%{mark_restart_user_units}
+fi
 
 %files
 %license LICENSE
