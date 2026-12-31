@@ -361,9 +361,14 @@ def _outline(font, glyphs: list, positions: list):
     (a bitmap or colour one). Qt draws a QRawFont made from data only up to
     64 device pixels; past that, and on a HiDPI page, it draws nothing,
     while the outlines hold at any size."""
+    from PySide6.QtCore import Qt
     from PySide6.QtGui import QPainterPath
 
     path = QPainterPath()
+    # Regla de relleno no nula, la de TrueType y CFF: los contornos que se
+    # cruzan (fuentes variables, glifos compuestos) se suman. Con la regla
+    # par-impar de QPainterPath, cada cruce quedaba en blanco.
+    path.setFillRule(Qt.FillRule.WindingFill)
     for glyph, x in zip(glyphs, positions):
         path.addPath(font.pathForGlyph(glyph).translated(x, 0))
     return None if path.isEmpty() else path

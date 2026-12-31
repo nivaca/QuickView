@@ -151,6 +151,28 @@ class Specimen(unittest.TestCase):
             cover=fonts.FONT_MIN_COVER))
 
     @needs_ttf
+    def test_overlapping_contours_are_filled(self):
+        # Dos veces el mismo glifo en el mismo sitio: con la regla
+        # par-impar se anulaba entero (así salían en blanco los cruces de
+        # trazos de las fuentes variables); con la no nula queda igual.
+        font = fonts._sized(fonts._load(read(TTF)), 80)
+        glyph = font.glyphIndexesForString("O")[0]
+
+        def ink(glyphs, positions):
+            img = QImage(120, 120, QImage.Format.Format_RGB32)
+            img.fill(QColor("white"))
+            painter = QPainter(img)
+            fonts._draw(painter, font, glyphs, positions,
+                        fonts._outline(font, glyphs, positions), 10, 90,
+                        "#000")
+            painter.end()
+            return dark_pixels(img)
+
+        once = ink([glyph], [0.0])
+        self.assertGreater(once, 0)
+        self.assertEqual(ink([glyph, glyph], [0.0, 0.0]), once)
+
+    @needs_ttf
     def test_a_font_without_outlines_says_so(self):
         # Colour emoji fonts: Qt draws none of their glyphs here, so the
         # page has the name and a note rather than empty lines.

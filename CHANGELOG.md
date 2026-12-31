@@ -4,6 +4,13 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
+## Unreleased
+
+- Font previews: where strokes cross (in variable fonts and other fonts
+  whose glyphs overlap their contours), the specimen pages showed white
+  holes; the outlines are now filled with the nonzero winding rule
+  (`renderers/fonts.py` `_outline`).
+
 ## 1.3.0 — 2026-12-29
 
 ### Added
