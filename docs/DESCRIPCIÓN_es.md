@@ -1,4 +1,4 @@
-# QuickView 1.3.0: descripción
+# QuickView 1.3.1: descripción
 
 ## Análisis
 
@@ -22,7 +22,7 @@ Para Dolphin hay dos piezas más. `dolphin_shortcut.py` escribe el atajo en la c
 
 ### Las fuentes y “More info…”
 
-Una fuente (`ttf`, `otf`, `ttc`) se ve como un libro: páginas con su nombre, el alfabeto, una línea de muestra de 12 a 96 píxeles, un párrafo, sus otras escrituras y la rejilla de sus glifos (`renderers/fonts.py`). El trabajador la carga de los bytes del archivo con `QRawFont`, nunca por su nombre de familia, que podría dar una fuente instalada que se llame igual, y dibuja los glifos por sus contornos, porque Qt no dibuja una fuente cargada así por encima de 64 píxeles. Las letras van sin componer: el árabe o las escrituras índicas se ven solo en la rejilla.
+Una fuente (`ttf`, `otf`, `ttc`) se ve como un libro: páginas con su nombre, el alfabeto, una línea de muestra de 12 a 96 píxeles, un párrafo, sus otras escrituras y la rejilla de sus glifos (`renderers/fonts.py`). El trabajador la carga de los bytes del archivo con `QRawFont`, nunca por su nombre de familia, que podría dar una fuente instalada que se llame igual, y dibuja los glifos por sus contornos, porque Qt no dibuja una fuente cargada así por encima de 64 píxeles; los rellena con la regla no nula de TrueType, pues con la par-impar, la de Qt por omisión, los cruces de trazos de una fuente variable quedaban en blanco (corregido en la 1.3.1). Las letras van sin componer: el árabe o las escrituras índicas se ven solo en la rejilla.
 
 **More info…** muestra, como texto, lo que dice del archivo `pdfinfo`, `exiftool`, `ffprobe`, `otfinfo -i` o `exiv2`, según una tabla fija por tipo de vista (`renderers/info.py`). Las herramientas leen archivos que no son de fiar, así que corren en la jaula, sobre el descriptor; el trabajo elige una fila de la tabla y nunca nombra un programa. El `otfinfo` de TeX Live, fuera de `/usr`, se monta en la jaula solo para lectura, y también el caché del cargador, `/etc/ld.so.cache`. Un archivo se abre siempre en su vista previa.
 
@@ -56,7 +56,7 @@ Las páginas HTML se muestran con Qt WebEngine, que las dibuja con Qt Quick, y e
 
 ## Validación
 
-Hay 679 pruebas automáticas, en 44 archivos, que corren sin pantalla (las de Qt usan la plataforma `offscreen`); GitHub Actions las corre con cada push. `tools/test.py` corre cada archivo en un proceso propio, todos a la vez, de modo que la suite tarda lo que su archivo más lento, unos veinte segundos. Cubren el enrutamiento de cada tipo de archivo, los decodificadores, la jaula y la verificación de lo que devuelve, la caché, la configuración, las páginas de las fuentes y las herramientas de **More info…** (cada una arrancada en la jaula real), los comentarios de los PDF y de los documentos, la selección de texto, el zoom, la cuadrícula, el atajo de Dolphin y su vigilante, la instalación desde el código, el paquete, el guion de publicación y la firma de una versión, esta con una clave hecha en la prueba y nunca con la del autor. Las pruebas del vigilante usan sustitutos y no envían nada al bus de sesión real, donde un vigilante instalado las oiría; las de LibreOffice se saltan donde no está instalado.
+Hay 680 pruebas automáticas, en 44 archivos, que corren sin pantalla (las de Qt usan la plataforma `offscreen`); GitHub Actions las corre con cada push. `tools/test.py` corre cada archivo en un proceso propio, todos a la vez, de modo que la suite tarda lo que su archivo más lento, unos veinte segundos. Cubren el enrutamiento de cada tipo de archivo, los decodificadores, la jaula y la verificación de lo que devuelve, la caché, la configuración, las páginas de las fuentes y las herramientas de **More info…** (cada una arrancada en la jaula real), los comentarios de los PDF y de los documentos, la selección de texto, el zoom, la cuadrícula, el atajo de Dolphin y su vigilante, la instalación desde el código, el paquete, el guion de publicación y la firma de una versión, esta con una clave hecha en la prueba y nunca con la del autor. Las pruebas del vigilante usan sustitutos y no envían nada al bus de sesión real, donde un vigilante instalado las oiría; las de LibreOffice se saltan donde no está instalado.
 
 Varias pruebas reproducen fallos encontrados en una revisión completa del código antes de la versión 1.0: la miniatura falsa de una presentación, la tubería con nombre que congelaba el demonio, los nombres de archivo que no son UTF-8, una búsqueda lenta que pintaba sus resultados en el documento siguiente y respuestas malformadas del trabajador. Se comprobó, además, que esas pruebas fallaban con el código anterior. La vista HTML se revisó con capturas de la pantalla real, porque una imagen dibujada por Qt puede mostrar una página que la pantalla no muestra.
 

@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in eighteen stages.
+explain how it was made, in nineteen stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -466,10 +466,25 @@ connected to the real daemon's socket and opened a "File not found"
 window for `x.txt` on every run; its connection is now refused before
 it leaves.
 
+19. Holes in the letters
+------------------------
+
+Two days after 1.3.0, a variable font showed white holes in its
+letters, just where two strokes cross: the bar of the A, the middle of
+the &, the stroke through the $.  A variable font keeps the strokes of
+a glyph as contours of their own, laid one over the other.  TrueType
+and CFF fill them by the nonzero rule, so that what is covered twice is
+still covered; a `QPainterPath`, by default, fills by the even-odd rule,
+and leaves empty what is covered twice.  The outlines that 1.3.0 drew,
+to pass the limit of 64 pixels, inherited that default.  One line sets
+the right rule.  The test draws the same glyph twice in the same place:
+with the old rule it disappeared entirely, with the new one it is the
+same as a single glyph.  This is version 1.3.1.
+
 Testing
 -------
 
-There are 679 automatic tests, in 44 files, which run without a display
+There are 680 automatic tests, in 44 files, which run without a display
 (the Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so
 the suite takes about as long as its slowest file, some twenty seconds.  They cover the routing of each kind of file, the
