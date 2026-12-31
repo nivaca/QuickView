@@ -30,7 +30,7 @@ if [ -d /run/systemd/system ]; then \
 fi
 
 Name:           quickview
-Version:        1.3.0
+Version:        1.3.1
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -180,6 +180,12 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Thu Dec 31 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.3.1-1
+- Font previews: where strokes cross (in variable fonts and other fonts
+  whose glyphs overlap their contours), the specimen pages showed white
+  holes; the outlines are now filled with the nonzero winding rule
+  (renderers/fonts.py _outline)
+
 * Tue Dec 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.3.0-1
 - Fonts
 - More info…

@@ -4,7 +4,7 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
-## Unreleased
+## 1.3.1 — 2026-12-31
 
 - Font previews: where strokes cross (in variable fonts and other fonts
   whose glyphs overlap their contours), the specimen pages showed white
