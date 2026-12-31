@@ -4,7 +4,7 @@ Los cambios notables de QuickView. Cada versión tiene una etiqueta firmada
 (vX.Y.Z), y sus paquetes están en https://github.com/nivaca/QuickView/releases;
 las primeras entradas, de antes de las etiquetas, llevan fecha.
 
-## Sin publicar
+## 1.3.1 — 2026-12-31
 
 - Vista de fuentes: donde se cruzan los trazos (en las fuentes variables
   y en otras cuyos glifos superponen contornos), las páginas de muestra
