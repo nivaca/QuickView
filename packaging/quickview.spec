@@ -30,7 +30,7 @@ if [ -d /run/systemd/system ]; then \
 fi
 
 Name:           quickview
-Version:        1.3.1
+Version:        1.3.2
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -180,6 +180,10 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Fri Jan 01 2027 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.3.2-1
+- The documentation was revised, in English and in Spanish: plainer
+  wording, no contractions, and curly quotes in the Spanish
+
 * Thu Dec 31 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.3.1-1
 - Font previews: where strokes cross (in variable fonts and other fonts
   whose glyphs overlap their contours), the specimen pages showed white

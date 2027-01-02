@@ -4,7 +4,7 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
-## Unreleased
+## 1.3.2 — 2027-01-01
 
 - The documentation was revised, in English and in Spanish: plainer wording,
   no contractions, and curly quotes in the Spanish.
