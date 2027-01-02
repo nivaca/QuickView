@@ -4,7 +4,7 @@ Los cambios notables de QuickView. Cada versión tiene una etiqueta firmada
 (vX.Y.Z), y sus paquetes están en https://github.com/nivaca/QuickView/releases;
 las primeras entradas, de antes de las etiquetas, llevan fecha.
 
-## Sin publicar
+## 1.4.1 — 2027-01-02
 
 - **Más archivos `.xls` se abren como cuadrícula.** Muchos programas guardan
   otra cosa con ese nombre: el XML de Excel 2003 y las tablas HTML los
