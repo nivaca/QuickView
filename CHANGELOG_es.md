@@ -4,7 +4,7 @@ Los cambios notables de QuickView. Cada versión tiene una etiqueta firmada
 (vX.Y.Z), y sus paquetes están en https://github.com/nivaca/QuickView/releases;
 las primeras entradas, de antes de las etiquetas, llevan fecha.
 
-## Sin publicar
+## 1.4.0 — 2027-01-02
 
 - **Los SVG se ven como dibujos vectoriales.** Uno pequeño, como un icono de
   16×16, se amplía hasta que su lado mayor mide 512 px, y con el zoom (o en
