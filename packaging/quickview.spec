@@ -30,7 +30,7 @@ if [ -d /run/systemd/system ]; then \
 fi
 
 Name:           quickview
-Version:        1.4.0
+Version:        1.4.1
 Release:        1%{?dist}
 Summary:        Quick Look style file previewer for KDE Plasma
 
@@ -180,6 +180,11 @@ fi
 %{_datadir}/kio/servicemenus/quickview-servicemenu.desktop
 
 %changelog
+* Sat Jan 02 2027 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.4.1-1
+- More .xls files open as a grid
+- A binary .xls with a zip embedded near its end was taken for an xlsx
+  and lost its grid; its own signature is now checked first
+
 * Sat Jan 02 2027 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.4.0-1
 - SVG drawings are previewed as vectors
 - An SVG that would be lost on the panel (black on the dark one, white

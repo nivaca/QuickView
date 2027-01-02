@@ -4,7 +4,7 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
-## Unreleased
+## 1.4.1 — 2027-01-02
 
 - **More `.xls` files open as a grid.** Many programs save something else
   under that name: Excel 2003 XML and HTML tables are now converted by
