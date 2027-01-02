@@ -216,7 +216,7 @@ CACHE_DIR = os.path.join(
 # old output being served for ever. Bump it whenever a change alters the
 # bytes a preview produces. This replaces bumping variant strings by hand,
 # which is what the PDF path's "v2" used to be.
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 
 
 

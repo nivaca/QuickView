@@ -45,6 +45,8 @@ from .base import (
 from .images import (
     decode_image,
     render_image,
+    vector_fit,
+    VECTOR_MIN_SIDE,
     PSD_MAX_PIXELS,
     PSD_MAX_CHANNELS,
     PSD_MAX_RESOURCES,
@@ -288,6 +290,8 @@ __all__ = [
     "_stderr",
     "decode_image",
     "render_image",
+    "vector_fit",
+    "VECTOR_MIN_SIDE",
     "PSD_MAX_PIXELS",
     "PSD_MAX_CHANNELS",
     "PSD_MAX_RESOURCES",

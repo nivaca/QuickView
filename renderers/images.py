@@ -15,8 +15,30 @@ from .base import (
 )
 
 
-def decode_image(source, max_w: int, max_h: int) -> tuple:
+# Un SVG no tiene píxeles propios: un icono de 16×16 se dibuja con su lado
+# mayor de este tamaño, no como un sello en medio del panel.
+VECTOR_MIN_SIDE = 512
+
+
+def vector_fit(size, max_w: int, max_h: int, fill: bool = False):
+    """The size to draw a vector image at: inside the box, enlarged to
+    VECTOR_MIN_SIDE when smaller, or to the whole box with fill."""
+    from PySide6.QtCore import QSize, Qt
+
+    box = QSize(max_w, max_h)
+    if not fill:
+        side = max(size.width(), size.height(), VECTOR_MIN_SIDE)
+        box = box.boundedTo(QSize(side, side))
+    # A very long, thin drawing must not round down to nothing.
+    return size.scaled(box, Qt.KeepAspectRatio).expandedTo(QSize(1, 1))
+
+
+def decode_image(source, max_w: int, max_h: int, fill: bool = False) -> tuple:
     """(QImage, "W×H") — the decode alone, without choosing a wire format.
+
+    fill is for vector images only (SVG): draw it as large as the box, as
+    a zoom asks; a bitmap is never enlarged.
+
 
     Split out of render_image so a caller that wants both the raw pixels
     and an encoded copy (the worker: pixels to show now, a cache entry to
@@ -34,6 +56,8 @@ def decode_image(source, max_w: int, max_h: int) -> tuple:
     # header; it is invalid for formats whose handler can't report it, and
     # those fall back to the decode-then-scale path below.
     orig = None
+    # Antes de size(): con un descriptor, el SVG ya leído no dice su formato.
+    vector = bytes(reader.format()) in (b"svg", b"svgz")
     size = reader.size()
     if size.isValid():
         # EXIF rotations of 90°/270° swap the displayed axes; fit the box in
@@ -44,7 +68,10 @@ def decode_image(source, max_w: int, max_h: int) -> tuple:
         )
         shown = size.transposed() if rotated else size
         orig = f"{shown.width()}×{shown.height()}"
-        if shown.width() > max_w or shown.height() > max_h:
+        if vector and not size.isEmpty():
+            # Se dibuja directamente al tamaño pedido, siempre nítido.
+            reader.setScaledSize(vector_fit(shown, max_w, max_h, fill))
+        elif shown.width() > max_w or shown.height() > max_h:
             fit = shown.scaled(max_w, max_h, Qt.KeepAspectRatio)
             reader.setScaledSize(fit.transposed() if rotated else fit)
 

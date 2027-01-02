@@ -122,7 +122,8 @@ def op_image(job, src, fd, out):
     # daemon paint immediately; the encoded copy that follows is
     # only for its disk cache, so that cost lands in here, after the
     # image is already on screen, instead of in front of it.
-    img, orig = renderers.decode_image(src, job["max_w"], job["max_h"])
+    img, orig = renderers.decode_image(src, job["max_w"], job["max_h"],
+                                       bool(job.get("fill", False)))
     # "raw": False is the daemon's prefetch, which only warms the
     # disk cache — sending it pixels it will drop is megabytes of
     # copying for nothing.

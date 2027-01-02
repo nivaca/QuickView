@@ -4,6 +4,18 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
+## Unreleased
+
+- **SVG drawings are previewed as vectors.** A small one, such as a 16×16
+  icon, is enlarged until its longest side is 512 px, and zooming (or a
+  HiDPI screen) has it drawn again at the new size, where before it was
+  stretched (`renderers/images.py` `vector_fit`, `view_zoom.py`).
+- An SVG that would be lost on the panel (black on the dark one, white on a
+  light one) gets a backing of the opposite tone (`view_image.py`
+  `backing_for`).
+- An SVG that cannot be drawn, because it is half saved or its XML has an
+  error, shows its highlighted source in place of the metadata card.
+
 ## 1.3.2 — 2027-01-01
 
 - The documentation was revised, in English and in Spanish: plainer wording,

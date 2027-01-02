@@ -66,7 +66,8 @@ https://github.com/MustaphaAlioglou/QuickView
   the mouse wheel; **Ctrl+0** goes back to 100%. Images, PDFs and the other
   page views, text and code, folder and archive listings, spreadsheets and
   HTML all zoom, from 25% to 400%. Zoomed-in pages and photos are rendered
-  again at their new size, so they stay sharp rather than being stretched,
+  again at their new size, so they stay sharp rather than being stretched
+  (an SVG at any size, a photo up to its own),
   and text can still be selected at any zoom. Each file opens at
   100%.
 - **Contents sidebar.** The **☰** button top left lists a PDF's bookmarks, a
@@ -126,7 +127,8 @@ https://github.com/MustaphaAlioglou/QuickView
 
 | Type                | How                                        |
 |---------------------|--------------------------------------------|
-| Images (PNG, JPG, WebP, SVG, …) | Scaled to fit, shows dimensions |
+| Images (PNG, JPG, WebP, …) | Scaled to fit, shows dimensions |
+| SVG drawings (SVG, SVGZ) | Drawn as vectors: small icons enlarged to 512 px, sharp at any zoom, on a light backing when they would not be seen on the panel; the highlighted source if the file cannot be drawn |
 | Photoshop (PSD, PSB) | The flattened composite, scaled to fit — no layer is parsed |
 | Krita / OpenRaster (KRA, ORA) | The flattened composite stored in the file |
 | Animated GIFs       | Played inline                              |

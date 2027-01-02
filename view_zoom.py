@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from common import (cache_key, cache_read, cache_write, decode_frame, image_from_raw,
-                    is_cache_blob, log)
+                    is_cache_blob, log, MAX_FRAME_BYTES)
 from sandbox import SandboxJob
 
 ZOOM_STEPS = (0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75,
@@ -53,6 +53,8 @@ HIRES_DELAY_MS = 250
 # accumulate a gigabyte of page images.
 HIRES_MAX_PAGES = 4
 IMAGE_MAX_SIDE = 8192
+# Lo que cabe en un cuadro del trabajador, a cuatro bytes por píxel.
+VECTOR_MAX_PIXELS = MAX_FRAME_BYTES // 4
 TOAST_MS = 900
 
 
@@ -65,6 +67,14 @@ def next_zoom(zoom: float, direction: int) -> float:
 
 def scaled(size: QSize, zoom: float) -> QSize:
     return QSize(max(1, round(size.width() * zoom)), max(1, round(size.height() * zoom)))
+
+
+def vector_limit(size: QSize) -> QSize:
+    """The largest size a vector image of this shape is drawn at: it has no
+    pixels of its own to run out of, but one frame holds only so many."""
+    w, h = max(1, size.width()), max(1, size.height())
+    factor = min((VECTOR_MAX_PIXELS / (w * h)) ** 0.5, IMAGE_MAX_SIDE / max(w, h))
+    return QSize(max(1, int(w * factor)), max(1, int(h * factor)))
 
 
 def label_zoom(widget) -> float:
@@ -266,12 +276,14 @@ class ZoomMixin:
             widget.resizeRowsToContents()
 
     # -------------------------------------------------------------- images
-    def zoomable_image(self, label: QLabel, size: QSize, hires=None) -> QWidget:
+    def zoomable_image(self, label: QLabel, size: QSize, hires=None,
+                       vector: bool = False) -> QWidget:
         """Wrap an image label for zooming; the widget to show instead.
 
         size is the image's shown (logical) size. hires, for a still image
         decoded smaller than the original, is (path, original QSize): a
         zoom past the decoded size then asks the jail for more pixels.
+        vector: an SVG, drawn again at any size up to hires's.
         """
         label.setFixedSize(size)
         scroll = QScrollArea()
@@ -281,8 +293,12 @@ class ZoomMixin:
         scroll.setStyleSheet("background: transparent;")
         scroll.setWidget(label)
         self._image_zoom = {"label": label, "scroll": scroll, "base": QSize(size),
-                            "hires": hires, "shown": QSize(size)}
+                            "hires": hires, "shown": QSize(size),
+                            "vector": vector}
         self._set_zoom_target(self._zoom_image)
+        if vector and self.devicePixelRatioF() > 1:
+            # En una pantalla HiDPI, a los píxeles de la pantalla.
+            self._hires_timer.start(HIRES_DELAY_MS)
         return scroll
 
     def _zoom_image(self, zoom, old, anchor):
@@ -303,6 +319,8 @@ class ZoomMixin:
         state = self._image_zoom
         path, orig = state["hires"]
         want = state["label"].size()
+        if state["vector"]:
+            want = scaled(want, self.devicePixelRatioF())
         if want.width() <= state["shown"].width() or \
                 state["shown"].width() >= orig.width():
             return
@@ -311,7 +329,9 @@ class ZoomMixin:
             st = os.stat(path)
         except OSError:
             return
-        key = cache_key(path, st, want.width(), want.height())
+        # A drawing that fills its box is not the first, smaller one.
+        key = cache_key(path, st, want.width(), want.height(),
+                        "fill" if state["vector"] else "")
         png = cache_read(key)
         if png is not None:
             img = decode_frame(png)
@@ -339,7 +359,8 @@ class ZoomMixin:
         if self._hires_job is not None:
             self._hires_job.cancel()
         got["job"] = self._hires_job = SandboxJob(
-            self.pool, path, {"op": "image", "max_w": want.width(), "max_h": want.height()},
+            self.pool, path, {"op": "image", "max_w": want.width(), "max_h": want.height(),
+                              "fill": state["vector"]},
             on_frame, on_done, self)
 
     @staticmethod

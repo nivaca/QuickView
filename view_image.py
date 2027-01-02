@@ -21,10 +21,10 @@ import struct
 # renderers imports nothing at module level, so this loads no parser here.
 
 from PySide6.QtCore import (
-    QSize, Qt, QTimer,
+    QMimeDatabase, QSize, Qt, QTimer,
 )
 from PySide6.QtGui import (
-    QImage, QPixmap,
+    QColor, QImage, QPixmap, qAlpha, qGray,
 )
 from PySide6.QtWidgets import (
     QLabel,
@@ -47,12 +47,45 @@ from common import (
 from sandbox import (
     SandboxJob,
 )
+from view_zoom import vector_limit
 
 
 def original_size(dims: str):
     """The original's size from the titlebar's "W×H", or None."""
     m = re.match(r"\s*(\d+)\s*[×x]\s*(\d+)", dims or "")
     return QSize(int(m.group(1)), int(m.group(2))) if m else None
+
+
+# Detrás de un dibujo que no se vería sobre el panel: claro u oscuro.
+BACKING_LIGHT = "#f4f4f6"
+BACKING_DARK = "#222226"
+# La parte del dibujo que tiene que perderse para ponérselo.
+BACKING_SHARE = 0.85
+
+
+def backing_for(img: QImage, panel: QColor) -> str:
+    """The colour to put behind a transparent drawing, or "" for none.
+
+    An SVG is black unless it says otherwise, and black on the dark panel
+    cannot be seen. So when nearly all that is drawn is about as light as
+    the panel, it goes on the opposite colour."""
+    if not img.hasAlphaChannel():
+        return ""
+    small = img.scaled(64, 64, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    small = small.convertToFormat(QImage.Format.Format_ARGB32)
+    ground = qGray(panel.rgb())
+    drawn = lost = 0
+    for y in range(small.height()):
+        for x in range(small.width()):
+            rgba = small.pixel(x, y)
+            alpha = qAlpha(rgba)
+            drawn += alpha
+            if abs(qGray(rgba) - ground) < 48:
+                lost += alpha
+    # Vacío, o con algo que se distingue (un contorno claro): sobre el panel.
+    if not drawn or lost < drawn * BACKING_SHARE:
+        return ""
+    return BACKING_LIGHT if ground < 128 else BACKING_DARK
 
 
 class ImageViewMixin:
@@ -159,6 +192,12 @@ class ImageViewMixin:
             self._render_job = None
             log.warning("render failed: %s (%s)", path, error[:500])
             self.clear_content()
+            if self._is_vector(path) and self._is_plain_text(path):
+                # A medio guardar, o con un error en el XML: el código dice
+                # más que una ficha.
+                self.set_title(f"{os.path.basename(path)}  —  source")
+                self.show_text(path)
+                return
             self.show_fallback(
                 path, self.mime_db.mimeTypeForFile(path).name()
             )
@@ -168,6 +207,16 @@ class ImageViewMixin:
             {"op": "image", "max_w": max_w, "max_h": max_h},
             on_frame, on_done, self,
         )
+
+    def _is_vector(self, path: str) -> bool:
+        """An SVG, compressed or not."""
+        return self.mime_db.mimeTypeForFile(path).name().startswith("image/svg")
+
+    def _is_plain_text(self, path: str) -> bool:
+        """By its content, not its name: an .svgz is not, nor is the
+        "._x.svg" that macOS leaves next to a file."""
+        mode = QMimeDatabase.MatchMode.MatchContent
+        return self.mime_db.mimeTypeForFile(path, mode).inherits("text/plain")
 
     def _show_decoded(self, path: str, key: str, img: QImage, dims: str = ""):
         """Display a successfully decoded preview and remember its pixmap.
@@ -204,9 +253,15 @@ class ImageViewMixin:
         label.setAlignment(Qt.AlignCenter)
         label.setPixmap(pix)
         orig = original_size(dims) if hires else None
+        vector = hires and self._is_vector(path)
+        if vector:
+            orig = vector_limit(pix.size())
+            backing = backing_for(pix.toImage(), QColor(self.theme["bg"]))
+            if backing:
+                label.setStyleSheet(f"background: {backing};")
         self.content.addWidget(self.zoomable_image(
             label, pix.deviceIndependentSize().toSize(),
-            (path, orig) if orig is not None else None))
+            (path, orig) if orig is not None else None, vector))
         self.set_panel_size(pix.width() + 24, pix.height() + 24)
         self.set_title(f"{os.path.basename(path)}  —  {dims}")
         self._prefetch_neighbors()
