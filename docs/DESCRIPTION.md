@@ -8,7 +8,7 @@ video, source code, an archive), and Space again closes it.  Mustapha
 Alioglou wrote the first versions between June and October 2026.  Nicolas
 Vaughan made a fork of it in November 2026, and the fork is the program
 described here, which reached version 1.0 on 19 November 2026.  Here I
-explain how it was made, in nineteen stages.
+explain how it was made, in twenty stages.
 
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
@@ -480,10 +480,35 @@ draws the same glyph twice in the same place: with the old rule it
 disappeared entirely, with the new one it is the same as a single glyph.
 This is version 1.3.2.
 
+20. Drawings in SVG
+-------------------
+
+QuickView had opened SVG files from the beginning, but it treated them as
+photographs.  An icon of 16×16 was shown as a stamp of 16 pixels in the
+middle of the panel, and the zoom stretched those pixels, since it never
+asks for more than the original has.  An SVG has no pixels of its own.  Now
+a small one is drawn with its longest side at 512 pixels, and the zoom, or
+a HiDPI screen, has the jail draw it again at the new size.
+
+Most of the small icons of a desktop are black, and black on a dark panel
+cannot be seen.  When nearly all of a drawing is about as light as the
+panel, it gets a backing of the opposite tone.  My first threshold was half
+of the drawing, and it put a white sheet behind a frame made for dark
+pages, which was perfectly visible; now it is 85%.
+
+What started this stage was that same frame, opened while its file was
+still incomplete: the panel showed only a card with its type and size.  An
+SVG that cannot be drawn now shows its source, where the error can be
+found.  One more mistake came out only in the real jail.  There the file is
+a descriptor without a name, and Qt no longer knows its format once it has
+read its size, so nothing was enlarged, although my tests, which opened
+files by their path, all passed.  The format is now asked for first, and a
+test reads from a descriptor.  This is version 1.4.0.
+
 Testing
 -------
 
-There are 680 automatic tests, in 44 files, which run without a display (the
+There are 699 automatic tests, in 45 files, which run without a display (the
 Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so the
 suite takes about as long as its slowest file, some twenty seconds.  They
@@ -508,5 +533,6 @@ real screen, since a picture drawn by Qt can show a page that the
 screen does not; after the audit, on a display of its own (Xvfb), by
 the pixels of the display itself.  The font pages and **More info…** were
 checked the same way, for a PDF, a photo, a song, a video, a document,
-a book and a font, at 96 and at 192 dpi.  The repository has 119 files
-and around 29,000 lines of code, of which about 10,400 are tests.
+a book and a font, at 96 and at 192 dpi.  The SVG drawings
+were checked there too, at both resolutions.  The repository has 120 files
+and around 29,200 lines of code, of which about 10,700 are tests.
