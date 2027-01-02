@@ -4,6 +4,11 @@ Los cambios notables de QuickView. Cada versión tiene una etiqueta firmada
 (vX.Y.Z), y sus paquetes están en https://github.com/nivaca/QuickView/releases;
 las primeras entradas, de antes de las etiquetas, llevan fecha.
 
+## 1.3.2 — 2027-01-01
+
+- La documentación, revisada en español y en inglés: redacción más llana, y
+  comillas “ ” en español.
+
 ## 1.3.1 — 2026-12-31
 
 - Vista de fuentes: donde se cruzan los trazos (en las fuentes variables
@@ -19,12 +24,12 @@ las primeras entradas, de antes de las etiquetas, llevan fecha.
   colecciones `.ttc` y `.otc`) se abre como páginas de muestra en la vista
   de páginas: su nombre, estilo, contornos, número de glifos y escrituras;
   el alfabeto, las cifras, la puntuación y las letras acentuadas; la frase
-  de muestra de 12 a 96 px; un párrafo; muestras de sus otras escrituras,
-  y una rejilla con sus primeros 1.500 glifos. La fuente se lee en la
-  jaula, de los bytes del propio archivo, nunca por su nombre. Las letras
-  se dibujan sin componer, de modo que el árabe o las escrituras índicas
-  solo aparecen en la rejilla; las fuentes de emojis en color (sin
-  contornos) muestran un aviso en lugar de sus glifos.
+  de muestra de 12 a 96 px; un párrafo; muestras de sus otras escrituras, y
+  una rejilla con sus primeros 1500 glifos. La fuente se lee en la jaula, de
+  los bytes del propio archivo, nunca por su nombre. Las letras se dibujan
+  sin componer, de modo que el árabe o las escrituras índicas solo aparecen
+  en la rejilla; las fuentes de emojis en color (sin contornos) muestran un
+  aviso en lugar de sus glifos.
 - **More info…** en la barra del título muestra lo que dice del archivo
   una herramienta del sistema, como texto, y **Preview** vuelve a la
   vista previa (**Specimen** en una fuente): `pdfinfo` para los PDF,
@@ -327,13 +332,13 @@ nuevos) cuentan cómo funciona y cómo se hizo.
 
 ### Nuevo
 
-- **Una hoja índice para una selección de varios archivos**, como en
-  Quick Look: el botón **▦** de la barra de título, o Ctrl+Enter, muestra
-  cada archivo seleccionado como miniatura; las flechas se mueven entre
-  ellos, y Enter o un clic abre uno. Las miniaturas salen de la caché de
-  freedesktop que llena Dolphin (leídas solo como PNG, y solo mientras
-  coincidan con la fecha de modificación del archivo) o, para las
-  imágenes, de la jaula; los demás archivos muestran el icono de su tipo.
+- **Una hoja índice para una selección de varios archivos**, como en Quick
+  Look: el botón **▦** de la barra de título, o Ctrl+Intro, muestra cada
+  archivo seleccionado como miniatura; las flechas se mueven entre ellos, e
+  Intro o un clic abre uno. Las miniaturas salen de la caché de freedesktop
+  que llena Dolphin (leídas solo como PNG, y solo mientras coincidan con la
+  fecha de modificación del archivo) o, para las imágenes, de la jaula; los
+  demás archivos muestran el icono de su tipo.
 - **Seleccionar y copiar texto en documentos de oficina** (Word,
   LibreOffice y los formatos antiguos que LibreOffice abre), como en los
   PDF: a partir del PDF que LibreOffice hace del documento, o de la
@@ -577,8 +582,8 @@ nuevos) cuentan cómo funciona y cómo se hizo.
 
 ### Cambios
 
-- **Una nueva clave de firma.** Los RPM de las versiones se firman ahora
-  con la clave de Nicolas Vaughan
+- **Una nueva clave de firma.** Los RPM de las versiones se firman ahora con
+  la clave de Nicolas Vaughan
   `8187 0643 CA22 1AF9 0C30  554E BE68 32CD 3599 4948`, que reemplaza a
   `236E F043 AB7A 4434 A05C  A4EC B554 9099 FC0D 6464`.
   `packaging/RPM-GPG-KEY-quickview` y la clave adjunta a la versión son la
@@ -851,14 +856,14 @@ instalarlo), y:
 
 ### Cambios
 
-- **`renderers.py` es un paquete.** Los decodificadores eran un solo
-  archivo de 3.948 líneas; ahora son `renderers/`, con un módulo por
-  familia (`images`, `pdf`, `highlight`, `archives`, `office`, `suite`, que
-  ejecuta LibreOffice, `sheets`, `epub`, `markdown`) y `base` para los
-  límites y los codificadores comunes. Se trasladaron con un script y se
-  revisaron línea por línea: no cambió el código, e `import renderers`
-  sigue alcanzando todos los nombres, así que los trabajadores y los
-  scripts auxiliares no se tocan. No hay ciclos de importación.
+- **`renderers.py` es un paquete.** Los decodificadores eran un solo archivo
+  de 3948 líneas; ahora son `renderers/`, con un módulo por familia
+  (`images`, `pdf`, `highlight`, `archives`, `office`, `suite`, que ejecuta
+  LibreOffice, `sheets`, `epub`, `markdown`) y `base` para los límites y los
+  codificadores comunes. Se trasladaron con un script y se revisaron línea
+  por línea: no cambió el código, e `import renderers` sigue alcanzando
+  todos los nombres, así que los trabajadores y los scripts auxiliares no se
+  tocan. No hay ciclos de importación.
 - **El trabajador despacha mediante una tabla.** `main()` de `worker.py`
   tenía 221 líneas, con doce tipos de tarea en una sola cadena if/elif.
   Ahora cada tipo es una función en una tabla `OPS`, que escribe mediante
@@ -903,8 +908,8 @@ antes de corregirlo y comprobar cada cambio con las pruebas y con un
 demonio en marcha. Todo hasta la entrada del 2026-10-07, más abajo, es
 obra original de Mustapha Alioglou.
 
-[fork]: https://github.com/nivaca/QuickView
-[upstream]: https://github.com/MustaphaAlioglou/QuickView
+[fork]: https://github.com/nivaca/QuickView [upstream]:
+https://github.com/MustaphaAlioglou/QuickView
 
 ### Nuevo
 
@@ -976,12 +981,11 @@ obra original de Mustapha Alioglou.
 
 ### Cambios
 
-- **El demonio está dividido en módulos** (commit `56d4f84`).
-  `quickview.py` había crecido hasta unas 4.000 líneas, unas 2.500 de ellas
-  en una sola clase de ventana. Ahora contiene la ventana, el socket de IPC
-  y el despacho del tipo de archivo a la vista (unas 770 líneas). Cada
-  familia de vistas es una clase mixin que `QuickView` hereda, en su propio
-  módulo:
+- **El demonio está dividido en módulos** (commit `56d4f84`). `quickview.py`
+  había crecido hasta unas 4000 líneas, unas 2500 de ellas en una sola clase
+  de ventana. Ahora contiene la ventana, el socket de IPC y el despacho del
+  tipo de archivo a la vista (unas 770 líneas). Cada familia de vistas es
+  una clase mixin que `QuickView` hereda, en su propio módulo:
   - `view_image.py`: imágenes fijas, precarga de vecinos, animaciones
   - `view_document.py`: PDF, Markdown, EPUB, la barra lateral del índice,
     la búsqueda
@@ -1382,13 +1386,13 @@ obra original de Mustapha Alioglou.
 
   - **Las etiquetas HTML en crudo se quitan fuera del código.** Qt entrega
     un bloque HTML a su importador de texto enriquecido en mitad del
-    análisis, y uno desequilibrado (un `<p align="center">` que envuelve
-    dos etiquetas `<img>`, como empiezan la mitad de los README de GitHub)
-    se traga el resto del documento. El propio README de este proyecto se
-    importaba como 2.420 caracteres de los 22.222 que tiene, y todos los
-    párrafos después del bloque desaparecían sin aviso. Los bloques
-    cercados y el código en línea conservan sus etiquetas, así que un
-    README que documente HTML lo sigue mostrando.
+    análisis, y uno desequilibrado (un `<p align="center">` que envuelve dos
+    etiquetas `<img>`, como empiezan la mitad de los README de GitHub) se
+    traga el resto del documento. El propio README de este proyecto se
+    importaba como 2420 caracteres de los 22.222 que tiene, y todos los
+    párrafos después del bloque desaparecían sin aviso. Los bloques cercados
+    y el código en línea conservan sus etiquetas, así que un README que
+    documente HTML lo sigue mostrando.
   - **Las imágenes se reemplazan por una nota que las nombra.** Las
     imágenes de un archivo Markdown están a su lado en el disco, y la
     jaula no tiene disco: el archivo llega como descriptor. Qt resuelve

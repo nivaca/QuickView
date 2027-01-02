@@ -4,6 +4,11 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
+## Unreleased
+
+- The documentation was revised, in English and in Spanish: plainer wording,
+  no contractions, and curly quotes in the Spanish.
+
 ## 1.3.1 — 2026-12-31
 
 - Font previews: where strokes cross (in variable fonts and other fonts
@@ -188,14 +193,14 @@ first entries, before there were tags, are dated.
 
 ## 1.1.0 — 2026-12-01
 
-- `tools/zenodo.py`: the description of the deposit is now the whole
-  README of the tag, in HTML. The draft also gets the contributor (the
-  project leader), the languages, the copyright, the repository on GitHub,
-  the programming language and the development status, these last through
-  Zenodo's records API (its deposit API doesn't take them). The token can
-  be kept in the desktop keyring (`secret-tool store --label="Zenodo
-  token" service zenodo`) instead of `$ZENODO_TOKEN`; `tools/zenodo.py
-  check-token` says whether there is one.
+- `tools/zenodo.py`: the description of the deposit is now the whole README
+  of the tag, in HTML. The draft also gets the contributor (the project
+  leader), the languages, the copyright, the repository on GitHub, the
+  programming language and the development status, these last through
+  Zenodo's records API (its deposit API does not take them). The token can
+  be kept in the desktop keyring
+  (`secret-tool store --label="Zenodo token" service zenodo`) instead of
+  `$ZENODO_TOKEN`; `tools/zenodo.py check-token` says whether there is one.
 
 ### Added
 
@@ -297,9 +302,9 @@ first entries, before there were tags, are dated.
 
 ### Added
 
-- **The open-source software QuickView uses, and their licenses**, listed
-  in `docs/THIRD-PARTY.md`: what it needs to run, what it uses when
-  installed, and what builds and releases it.
+- **The open-source software QuickView uses, and their licences**, listed in
+  `docs/THIRD-PARTY.md`: what it needs to run, what it uses when installed,
+  and what builds and releases it.
 
 ## 1.0.0 — 2026-11-19
 
@@ -825,8 +830,8 @@ bug before fixing it, and checking every change against the test suite
 and a running daemon. Everything up to the 2026-10-07 entry below is
 Mustapha Alioglou's original work.
 
-[fork]: https://github.com/nivaca/QuickView
-[upstream]: https://github.com/MustaphaAlioglou/QuickView
+[fork]: https://github.com/nivaca/QuickView [upstream]:
+https://github.com/MustaphaAlioglou/QuickView
 
 ### Added
 

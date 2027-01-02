@@ -3,18 +3,18 @@ Open-source software used by QuickView
 
 QuickView itself is free software, under the GNU General Public License,
 version 3 or later (GPL-3.0-or-later); see [LICENSE](../LICENSE). It is a
-fork of the QuickView app by Mustapha Alioglou, under the same license.
+fork of the QuickView app by Mustapha Alioglou, under the same licence.
 
 QuickView contains no third-party code: nothing is copied into this
-repository, and nothing is bundled in its packages. Everything below is
-used from the system, as the RPM's dependencies or as programs found at run
-time. The one exception is `install.py`, which installs PySide6 and Pygments
-from PyPI into a private virtualenv when the system has no usable copy;
-those are the same projects, under the same licenses.
+repository, and nothing is bundled in its packages. Everything below is used
+from the system, as the RPM's dependencies or as programs found at run time.
+The one exception is `install.py`, which installs PySide6 and Pygments from
+PyPI into a private virtualenv when the system has no usable copy; those are
+the same projects, under the same licences.
 
-The licenses are given as SPDX identifiers, as the projects or Fedora's
+The licences are given as SPDX identifiers, as the projects or Fedora's
 packages state them. Large projects (Qt WebEngine, LibreOffice, the KDE
-programs) contain parts under further licenses; only the main ones are
+programs) contain parts under further licences; only the main ones are
 listed here. The versions are those QuickView 1.0 was developed and tested
 with, on Fedora 45.
 
@@ -49,9 +49,9 @@ Optional, used when installed
 | [PipeWire](https://pipewire.org/) or [PulseAudio](https://www.freedesktop.org/wiki/Software/PulseAudio/) | sound in audio and video previews | MIT; PulseAudio: LGPL-2.1-or-later |
 
 QuickView can also list RAR archives with `unrar`, if it is installed.
-`unrar` is not open-source software: its license is a freeware license
-with further limitations (it forbids using the code to make a RAR
-compressor). QuickView never requires it, and the RPM only suggests it.
+`unrar` is not open-source software: its licence is a freeware licence with
+further limitations (it forbids using the code to make a RAR compressor).
+QuickView never requires it, and the RPM only suggests it.
 
 Used to build, test and release
 -------------------------------

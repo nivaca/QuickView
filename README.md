@@ -31,8 +31,8 @@ jail like any preview; other files show their type's icon.
 > `sudo dnf copr enable nivaca/quickview && sudo dnf install quickview`
 > (see [Install](#install)).
 
-[fork]: https://github.com/nivaca/QuickView
-[upstream]: https://github.com/MustaphaAlioglou/QuickView
+[fork]: https://github.com/nivaca/QuickView [upstream]:
+https://github.com/MustaphaAlioglou/QuickView
 
 ## Features
 
@@ -55,12 +55,13 @@ jail like any preview; other files show their type's icon.
   matches in place; **Enter** / **Shift+Enter** step through them. Phrases
   work, including across line breaks.
 - **Select and copy text**, as in Quick Look, in PDFs, rendered Markdown,
-  EPUB books and office documents: drag across the page (the view scrolls when the pointer
-  leaves it), double-click a word, or press **Ctrl+A**; **Ctrl+C** copies.
-  Lines and paragraphs keep their breaks, a table row copies as one line
-  with tabs between its cells, and the selection also goes to the primary
-  selection, so a middle-click pastes it. Plain text, code, org files and
-  Markdown's code view are ordinary text boxes, selectable as always.
+  EPUB books and office documents: drag across the page (the view scrolls
+  when the pointer leaves it), double-click a word, or press **Ctrl+A**;
+  **Ctrl+C** copies. Lines and paragraphs keep their breaks, a table row
+  copies as one line with tabs between its cells, and the selection also
+  goes to the primary selection, so a middle-click pastes it. Plain text,
+  code, org files and Markdown's code view are ordinary text boxes,
+  selectable as always.
 - **Zoom** with **Ctrl++** (or **Ctrl+=**) and **Ctrl+-**, or **Ctrl** and
   the mouse wheel; **Ctrl+0** goes back to 100%. Images, PDFs and the other
   page views, text and code, folder and archive listings, spreadsheets and
@@ -71,8 +72,8 @@ jail like any preview; other files show their type's icon.
 - **Contents sidebar.** The **☰** button top left lists a PDF's bookmarks, a
   book's chapters or a Markdown file's headings — nested and with page
   numbers; clicking one jumps to that heading, not merely to the page it is
-  on. The button only appears when the
-  document actually has a table of contents.
+  on. The button only appears when the document actually has a table of
+  contents.
 - **EPUB books are read, not listed.** The spine is laid out as pages with
   each chapter starting on its own page, and the book's own table of
   contents becomes the sidebar. The page colours are a setting —
@@ -380,34 +381,34 @@ now; a cached preview is ~2 ms.
   corrupt file, no lister installed) falls back to the metadata card.
 - **Office documents** — laid out as page images in the jail and shown by
   the same page view PDFs use, so they scroll, cache and stream identically.
-  They have no find: a document laid out through `QTextDocument` has no
-  text layer, and unlike a book nothing here re-lays it out to search it.
+  They have no find: a document laid out through `QTextDocument` has no text
+  layer, and unlike a book nothing here re-lays it out to search it.
   Documents and slide decks — docx, odt, pptx, ppsx, odp, and the legacy
   doc, ppt and rtf — go to **LibreOffice when it is installed**: converted
   to PDF inside the same jail — a copy of the file in the jail's own tmpfs,
-  a throwaway profile, no network — and rendered by the PDF path. That is the only way to get the document's real fonts,
-  image sizes and positions, text wrap, headers and EMF logos. It costs
-  ~0.6 s on first open (cached after that) against ~35 ms for the built-in
-  layout, and gives up after 12 s — so a docx or odt does not wait for it:
-  the built-in layout is shown at once, LibreOffice works alongside in a
-  second worker, and its pages replace the quick ones as soon as they are
-  ready, at the same point in the document. Moving on cancels it. Decks and
-  the legacy formats have no quick layout and wait as before. A distro
-  LibreOffice under `/usr` is used
+  a throwaway profile, no network — and rendered by the PDF path. That is
+  the only way to get the document's real fonts, image sizes and positions,
+  text wrap, headers and EMF logos. It costs ~0.6 s on first open (cached
+  after that) against ~35 ms for the built-in layout, and gives up after 12
+  s — so a docx or odt does not wait for it: the built-in layout is shown at
+  once, LibreOffice works alongside in a second worker, and its pages
+  replace the quick ones as soon as they are ready, at the same point in the
+  document. Moving on cancels it. Decks and the legacy formats have no quick
+  layout and wait as before. A distro LibreOffice under `/usr` is used
   first; otherwise the **Flathub one** (`org.libreoffice.LibreOffice`,
   per-user or system-wide). Its app and runtime are bound into the jail
   read-only, with your own fonts from `~/.local/share/fonts` (symlinks
   followed) so documents set in them keep them, and it runs in a second,
-  nested jail laid out the way Flatpak lays one out — the runtime as
-  `/usr`, the app as `/app`, no network, and nothing writable but the
-  conversion's own directory. No `flatpak` command is run, and no Flatpak
-  permission is involved. An AppImage is not found: it mounts itself
-  through FUSE, which the jail has no way to do. Set `office_engine = builtin` to
-  skip it and get the instant, approximate layout below instead. Which
-  format a file is gets decided from its content, not its name: the zip
-  members or ODF `mimetype` of the current formats, the main stream's
-  directory entry in the OLE2 container the legacy binary formats share,
-  and RTF's opening `{\rtf`.
+  nested jail laid out the way Flatpak lays one out — the runtime as `/usr`,
+  the app as `/app`, no network, and nothing writable but the conversion's
+  own directory. No `flatpak` command is run, and no Flatpak permission is
+  involved. An AppImage is not found: it mounts itself through FUSE, which
+  the jail has no way to do. Set `office_engine = builtin` to skip it and
+  get the instant, approximate layout below instead. Which format a file is
+  gets decided from its content, not its name: the zip members or ODF
+  `mimetype` of the current formats, the main stream's directory entry in
+  the OLE2 container the legacy binary formats share, and RTF's opening
+  `{\rtf`.
 
   Without LibreOffice, or when it fails, the document is converted to the
   HTML subset `QTextDocument` lays out, which needs nothing but Qt and
@@ -421,19 +422,19 @@ now; a cached preview is ~2 ms.
   Spreadsheets take a different route, because a workbook is a grid rather
   than a page: a `sheets` op reads the cells in the jail and the daemon
   shows them in a table with a tab per sheet, hidden sheets left out. In
-  xlsx every figure is a bare number wearing a format code, so the codes
-  are read too — otherwise every date shows up as a five-digit serial and
+  xlsx every figure is a bare number wearing a format code, so the codes are
+  read too — otherwise every date shows up as a five-digit serial and
   €1,234.50 as 1234.5. Decimals, thousands separators, currency (quoted,
   escaped or as a `[$€-408]` locale tag), percentages, scientific notation
-  and the positive;negative;zero sections are applied; conditional
-  sections, fractions and digit layouts such as phone numbers show the
-  plain number. An ods stores the text it displays, so that is shown as it
-  is. A legacy `.xls` is converted to xlsx by LibreOffice in the jail and
-  read the same way; the grid is cached on disk, since the conversion costs
-  ~0.6 s, and the daemon checks a cached grid's shape and bounds before
-  building a table from it. Cells are placed by their own reference, so a
-  sparse row keeps its columns. Each sheet is bounded (2000 rows, 64 columns, 512 characters a
-  cell), so a million-row workbook costs what a small one does. Anything
+  and the positive;negative;zero sections are applied; conditional sections,
+  fractions and digit layouts such as phone numbers show the plain number.
+  An ods stores the text it displays, so that is shown as it is. A legacy
+  `.xls` is converted to xlsx by LibreOffice in the jail and read the same
+  way; the grid is cached on disk, since the conversion costs ~0.6 s, and
+  the daemon checks a cached grid's shape and bounds before building a table
+  from it. Cells are placed by their own reference, so a sparse row keeps
+  its columns. Each sheet is bounded (2000 rows, 64 columns, 512 characters
+  a cell), so a million-row workbook costs what a small one does. Anything
   that will not parse as a grid — encrypted, corrupt, an unusual shape —
   falls back to the page view above.
 - **EPUB books** — a book is a zip of XHTML with a reading order, which is
@@ -468,21 +469,20 @@ now; a cached preview is ~2 ms.
   PDF's bookmarks come from a `pdfoutline` op that walks Qt's bookmark model
   in the jail and answers with `[{title, level, page}]`; a book's chapters
   and a Markdown file's headings come from the same layout pass that
-  produced their pages, so they ride on the render's header. Either way the daemon receives a flat list with page
-  numbers, caches it beside the page images (so a reopened document keeps
-  its sidebar without a second parse — including when the answer is "this
-  document has no headings", which is an answer worth not asking for twice),
-  and shows it in one tree.
+  produced their pages, so they ride on the render's header. Either way the
+  daemon receives a flat list with page numbers, caches it beside the page
+  images (so a reopened document keeps its sidebar without a second parse —
+  including when the answer is "this document has no headings", which is an
+  answer worth not asking for twice), and shows it in one tree.
 
   Each entry carries where on its page it sits, not just which page. A page
-  is routinely taller than the window — 2326 px against 1451 on a
-  3072×1728 screen — so page-granular jumps make every section of one
-  chapter scroll to the same place, which from the outside looks like the
-  sidebar doing nothing. The offset comes from the bookmark's own
-  destination for a PDF, and from the layout that produced the pages for a
-  book or a Markdown file. Entries
-  pointing past the last rendered page are dropped in the jail: a sidebar
-  row that scrolls nowhere is worse than no row.
+  is routinely taller than the window — 2326 px against 1451 on a 3072×1728
+  screen — so page-granular jumps make every section of one chapter scroll
+  to the same place, which from the outside looks like the sidebar doing
+  nothing. The offset comes from the bookmark's own destination for a PDF,
+  and from the layout that produced the pages for a book or a Markdown file.
+  Entries pointing past the last rendered page are dropped in the jail: a
+  sidebar row that scrolls nowhere is worse than no row.
 
   A slide deck has no fallback layout: its content is absolutely
   positioned graphics that `QTextDocument` cannot lay out, and the only
@@ -515,7 +515,7 @@ Honest list — these are the reads that never reach a jail:
 - **Text** — only as a fallback. Text normally goes through the jail like
   everything else (that is where the highlighter runs); when the sandbox is
   unavailable the daemon reads the bytes itself, capped at 1 MiB, on a pool
-  thread so a stalled network mount can't freeze the window. No parser is
+  thread so a stalled network mount cannot freeze the window. No parser is
   involved on that path — the file is shown uncoloured.
 - **MIME sniffing** and the file-type icon — Qt reads magic bytes to decide
   which of the above applies. Bounded matching, no decoding.
@@ -563,7 +563,8 @@ in `crash.log`.
 
 The settings window edits everything below. Open it from **QuickView
 Settings** in the application menu (or KRunner), by right-clicking any file
-in Dolphin (under **Folder tools**), with the **⚙** button in the panel, or with:
+in Dolphin (under **Folder tools**), with the **⚙** button in the panel, or
+with:
 
 ```bash
 quickview --settings
@@ -581,14 +582,13 @@ running, and it only writes the settings file — which keeps your comments,
 since it changes values in place. Fonts can be any installed family; a
 configured one that is not installed is kept, and the window says so.
 
-The file itself is
-`~/.config/quickview/quickview.conf`, written with the defaults commented in
-the first time the daemon starts. The daemon watches the file, so a saved
-edit applies from the next preview on — no restart. The panel theme and the
-log level change at once, even with a preview open; a preview already on
-screen keeps the settings it was made with. Settings given as environment
-variables (`QUICKVIEW_*`) still win over the file, and are read only when
-the daemon starts.
+The file itself is `~/.config/quickview/quickview.conf`, written with the
+defaults commented in the first time the daemon starts. The daemon watches
+the file, so a saved edit applies from the next preview on — no restart. The
+panel theme and the log level change at once, even with a preview open; a
+preview already on screen keeps the settings it was made with. Settings
+given as environment variables (`QUICKVIEW_*`) still win over the file, and
+are read only when the daemon starts.
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
@@ -674,11 +674,12 @@ sudo dnf copr enable nivaca/quickview
 sudo dnf install quickview
 ```
 
-The packages are built by [Copr](https://copr.fedorainfracloud.org/coprs/nivaca/quickview/)
-for Fedora 45 and Rawhide (x86_64) and signed by it: `dnf` checks every
-one, and asks you once to accept the project's key. Updates arrive with
-`sudo dnf upgrade` like any other package, and `sudo dnf remove quickview`
-removes it (your settings in `~/.config/quickview/` stay).
+The packages are built by
+[Copr](https://copr.fedorainfracloud.org/coprs/nivaca/quickview/) for Fedora
+45 and Rawhide (x86_64) and signed by it: `dnf` checks every one, and asks
+you once to accept the project's key. Updates arrive with `sudo dnf upgrade`
+like any other package, and `sudo dnf remove quickview` removes it (your
+settings in `~/.config/quickview/` stay).
 
 The package runs on the system's Python, PySide6 and Pygments, with no
 virtualenv. It puts the code in `/usr/share/quickview/` (compiled ahead,
@@ -689,28 +690,30 @@ the settings window and Dolphin menu where Plasma finds them. There is no
 need to log out: the installer runs as root, outside your session, so it
 only enables the socket, and the launcher starts it on your first preview.
 
-Space then opens the preview in Dolphin — see [Space in Dolphin](#space-in-dolphin)
-below; restart Dolphin if it was already open.
+Space then opens the preview in Dolphin — see [Space in
+Dolphin](#space-in-dolphin) below; restart Dolphin if it was already open.
 
-The RPMs attached to the releases on [GitHub](https://github.com/nivaca/QuickView/releases)
-are signed too, from 0.1.4 on with Nicolas Vaughan's key
+The RPMs attached to the releases on
+[GitHub](https://github.com/nivaca/QuickView/releases) are signed too, from
+0.1.4 on with Nicolas Vaughan's key
 `8187 0643 CA22 1AF9 0C30  554E BE68 32CD 3599 4948` (0.1.2 and 0.1.3 were
-signed with an earlier key, `236E F043 AB7A 4434 A05C  A4EC B554 9099 FC0D 6464`).
-The public key is in
-this repository as [`packaging/RPM-GPG-KEY-quickview`](packaging/RPM-GPG-KEY-quickview)
-and attached to each release; import it once, and `dnf` checks a
-downloaded RPM like any other:
+signed with an earlier key,
+`236E F043 AB7A 4434 A05C  A4EC B554 9099 FC0D 6464`). The public key is in
+this repository as
+[`packaging/RPM-GPG-KEY-quickview`](packaging/RPM-GPG-KEY-quickview) and
+attached to each release; import it once, and `dnf` checks a downloaded RPM
+like any other:
 
 ```bash
 sudo rpm --import RPM-GPG-KEY-quickview
 sudo dnf install ./quickview-0.1.4-1.fc45.x86_64.rpm
 ```
 
-Every file attached to a release is signed with the same key: each one
-has a detached signature (`FILE.asc`), and the release has `SHA256SUMS`,
-the checksums of all of them, with its own signature. The tag of the version is signed too. To check a download,
-for instance the Zip bundle, import the key once, then check the file's
-signature and its checksum:
+Every file attached to a release is signed with the same key: each one has a
+detached signature (`FILE.asc`), and the release has `SHA256SUMS`, the
+checksums of all of them, with its own signature. The tag of the version is
+signed too. To check a download, for instance the Zip bundle, import the key
+once, then check the file's signature and its checksum:
 
 ```bash
 gpg --import RPM-GPG-KEY-quickview
@@ -766,17 +769,17 @@ uses it from its next start.
   still has that default. It stays in Dolphin's menu.
 - **Dolphin 26.08 loses the shortcut** whenever you press OK or Apply in
   Configure Dolphin, or a context-menu entry is turned on or off: Space
-  stops opening Quick Look until Dolphin is restarted, and saving
-  Dolphin's Keyboard Shortcuts window in the meantime writes the loss to
-  the file. QuickView puts Space back at each login and when you save its
-  settings window. A Dolphin window already open needs closing and opening
-  again, so QuickView also watches for the moment Dolphin drops it (a
-  small background service, `quickview-dolphin-watch`, listening for
-  Dolphin's own D-Bus signals) and shows a notification with a **Restart
-  Dolphin** button. The notification stays on screen until you answer it,
-  and a new loss while it waits replaces it with a fresh one. The restart closes each window as its close button
-  would, so Dolphin still asks before closing several tabs. Dolphin 26.12
-  keeps the shortcut, and with it the watch exits at once.
+  stops opening Quick Look until Dolphin is restarted, and saving Dolphin's
+  Keyboard Shortcuts window in the meantime writes the loss to the file.
+  QuickView puts Space back at each login and when you save its settings
+  window. A Dolphin window already open needs closing and opening again, so
+  QuickView also watches for the moment Dolphin drops it (a small background
+  service, `quickview-dolphin-watch`, listening for Dolphin's own D-Bus
+  signals) and shows a notification with a **Restart Dolphin** button. The
+  notification stays on screen until you answer it, and a new loss while it
+  waits replaces it with a fresh one. The restart closes each window as its
+  close button would, so Dolphin still asks before closing several tabs.
+  Dolphin 26.12 keeps the shortcut, and with it the watch exits at once.
 - Space you gave to Selection Mode or any other action stays yours: the
   file is left as it is. If you give Quick Look another key too, Space is
   kept beside it.
@@ -805,15 +808,14 @@ packaging/build-rpm.sh
 sudo dnf install build/rpm/RPMS/x86_64/quickview-*.rpm
 ```
 
-The build lands in `build/rpm/`, from the files in the checkout as they
-are, committed or not. The binary RPM is also copied into `dist/`, which
-holds only the newest RPM. The build also makes a Zip bundle of the same
-files, `build/release/quickview-VERSION.zip`: unzipped, it is a checkout
-without git, ready for `./install.py`. Each build replaces the older ones.
-Packages you build are not signed, so `dnf` warns
-that it skipped the OpenPGP check. To sign them, build with `--sign` (your
-default GPG key) or `--sign=KEY` (a key ID, email or fingerprint), which
-needs `rpm-sign`:
+The build lands in `build/rpm/`, from the files in the checkout as they are,
+committed or not. The binary RPM is also copied into `dist/`, which holds
+only the newest RPM. The build also makes a Zip bundle of the same files,
+`build/release/quickview-VERSION.zip`: unzipped, it is a checkout without
+git, ready for `./install.py`. Each build replaces the older ones. Packages
+you build are not signed, so `dnf` warns that it skipped the OpenPGP check.
+To sign them, build with `--sign` (your default GPG key) or `--sign=KEY` (a
+key ID, email or fingerprint), which needs `rpm-sign`:
 
 ```bash
 sudo dnf install rpm-sign
@@ -828,12 +830,11 @@ before installing: `sudo rpm --import RPM-GPG-KEY-quickview`.
 
 - `quickview.py` — the PySide6 app; runs as a daemon (`quickview.service`,
   started by `quickview.socket` on the first preview) so previews open in
-  ~50 ms.
-  It holds the panel window, the IPC socket and the dispatch from file type
-  to view; the views themselves are mixins in `view_image.py`,
+  ~50 ms. It holds the panel window, the IPC socket and the dispatch from
+  file type to view; the views themselves are mixins in `view_image.py`,
   `view_document.py` (PDF, Markdown, EPUB, contents, find), `view_media.py`,
-  `view_text.py` (code, HTML, folders, archives) and `view_office.py`,
-  and selecting a PDF's text is `view_selection.py` with its logic in
+  `view_text.py` (code, HTML, folders, archives) and `view_office.py`, and
+  selecting a PDF's text is `view_selection.py` with its logic in
   `text_select.py`; zooming, for every view, is `view_zoom.py`
 - `common.py` — settings, file-type tables, the panel stylesheet, logging
   and the disk cache; `sandbox.py` — the bubblewrap jail and the workers
@@ -845,8 +846,8 @@ before installing: `sudo rpm --import RPM-GPG-KEY-quickview`.
   QuickView outside the jail, so decoding happens daemon-side in `ipc.py`
 - `client.py` — the same fast path in Python, used when no Rust toolchain
   was available at install time. Correct, just ~15 ms slower per preview
-- `ipc.py` — the client↔daemon wire format, and the single implementation
-  of path normalization
+- `ipc.py` — the client↔daemon wire format, and the single implementation of
+  path normalisation
 - `config.py` — the handful of user settings, and their defaults
 - `theme.py` — the panel palettes: the fixed Quick Look one, and the breeze
   one derived from the running Plasma colour scheme. Both fill the same
@@ -867,10 +868,10 @@ before installing: `sudo rpm --import RPM-GPG-KEY-quickview`.
 - `settings_dialog.py` — the settings window (`quickview --settings`)
 - `tools/screenshots.py` — takes the README's screenshots, offscreen
 - `packaging/` — the RPM: `quickview.spec`, `build-rpm.sh`, the systemd
-  units and launcher that both the package and `install.py` use, the
-  release signing key, `release.py`, which makes a release from the
-  changelog to Copr and GitHub, and `sign_release.py`, which signs each file of a
-  release and checks the signatures with only the published key
+  units and launcher that both the package and `install.py` use, the release
+  signing key, `release.py`, which makes a release from the changelog to
+  Copr and GitHub, and `sign_release.py`, which signs each file of a release
+  and checks the signatures with only the published key
 - `quickview-servicemenu.desktop` — Dolphin service menu ("Quick Look" and
   "QuickView Settings", in the "Folder tools" submenu)
 - `quickview-settings.desktop` — the settings window's application-menu
@@ -922,12 +923,11 @@ exited, by the launcher on the next preview; the modes behave the same.
   networking libraries on Arch.
 - Uninstall: `./uninstall.py` does all of this. By hand:
   `systemctl --user disable --now quickview.socket quickview.service`, then
-  delete this folder plus
-  `~/.config/systemd/user/quickview.socket`,
+  delete this folder plus `~/.config/systemd/user/quickview.socket`,
   `~/.config/systemd/user/quickview.service`,
   `~/.local/share/kio/servicemenus/quickview-servicemenu.desktop`,
-  `~/.local/bin/quickview`, and the cache/log dirs
-  `~/.cache/quickview` and `~/.local/share/quickview`.
+  `~/.local/bin/quickview`, and the cache/log dirs `~/.cache/quickview` and
+  `~/.local/share/quickview`.
 
 ## Tests
 
@@ -956,13 +956,14 @@ inside `tests/`, or a single file run directly.
 
 They cover the client↔daemon wire format, the settings parser, the raw-frame
 guard that stops a malformed worker header reading past a buffer, cache
-encoding and keys, the spreadsheet grid reader (cell placement, number, currency, date and
-percentage formats, and the bounds that keep a hostile workbook cheap), the
-EPUB reader (package document, both kinds of table of contents, entity
-handling, chapter-to-page mapping and the search's match geometry), the
-Markdown import (raw HTML, images, theming, headings and code wrapping), and
-the PDF search's text flattening and geometry — including that each
-highlight box lies on the very words it reports, read back from the page.
+encoding and keys, the spreadsheet grid reader (cell placement, number,
+currency, date and percentage formats, and the bounds that keep a hostile
+workbook cheap), the EPUB reader (package document, both kinds of table of
+contents, entity handling, chapter-to-page mapping and the search's match
+geometry), the Markdown import (raw HTML, images, theming, headings and code
+wrapping), and the PDF search's text flattening and geometry — including
+that each highlight box lies on the very words it reports, read back from
+the page.
 
 The PDF cases run against a small document that `tests/samplepdf.py` writes
 from raw PDF syntax — Qt can write a PDF but not its bookmarks — with a
@@ -974,11 +975,12 @@ nested bookmarks, two of them on one page, will do:
 QUICKVIEW_TEST_PDF=~/any/bookmarked.pdf .venv/bin/python tools/test.py
 ```
 
-Only the LibreOffice cases skip, and only where LibreOffice — or, for
-the decks and the legacy workbook, its Impress or Calc — is not
-installed, from the distro or from Flathub. The Flatpak detection and
-jail are also tested against a fake installation, so they run without it. What the suite cannot check is whether the panel looks right —
-that stays a matter of opening a file and looking at it.
+Only the LibreOffice cases skip, and only where LibreOffice — or, for the
+decks and the legacy workbook, its Impress or Calc — is not installed, from
+the distro or from Flathub. The Flatpak detection and jail are also tested
+against a fake installation, so they run without it. What the suite cannot
+check is whether the panel looks right — that stays a matter of opening a
+file and looking at it.
 
 ## Contributing
 
@@ -1000,10 +1002,10 @@ renderer, the themes and the cache — everything in the
 [changelog](CHANGELOG.md) up to and including its 2026-10-07 entry.
 
 **Nicolas Vaughan** (<nicolasvaughan@proton.me>) maintains this fork,
-[nivaca/QuickView][fork]: reviewing the code,
-reproducing each bug before fixing it, and checking every change against
-the test suite and a running daemon. The [changelog](CHANGELOG.md)
-(2026-11-10) has the full technical account; in short:
+[nivaca/QuickView][fork]: reviewing the code, reproducing each bug before
+fixing it, and checking every change against the test suite and a running
+daemon. The [changelog](CHANGELOG.md) (2026-11-10) has the full technical
+account; in short:
 
 ### Flathub LibreOffice support
 
@@ -1065,11 +1067,11 @@ afterwards: nothing in it was rewritten, and nothing behaves differently.
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE). The original is
-copyright © 2026 Mustapha Alioglou; the changes in this fork are
-copyright © 2026 Nicolas Vaughan, under the same license.
+GPL-3.0-or-later. See [LICENSE](LICENSE). The original is copyright © 2026
+Mustapha Alioglou; the changes in this fork are copyright © 2026 Nicolas
+Vaughan, under the same licence.
 
-The open-source software QuickView uses, and its licenses, are listed in
+The open-source software QuickView uses, and its licences, are listed in
 [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md). None of it is bundled.
 
 The screenshots show KDE's default *Next* wallpaper and the manual of hwloc,

@@ -13,13 +13,12 @@ explain how it was made, in nineteen stages.
 QuickView is free software, under the GNU General Public License, version 3
 or later.  It is written with PySide6, the Python binding of Qt 6 (LGPL
 3.0), whose QtPdf module renders the PDFs with PDFium (BSD); Pygments
-(BSD-2-Clause) colours the source code; bubblewrap (LGPL 2.0 or later)
-makes the jail in which every file is read.  Two external programs are
-used when they are installed, and never linked: `pdftotext`, from Poppler
-(GPL 2.0 or later), for the text of PDFs, and LibreOffice (MPL 2.0) for
-the exact layout of office documents.  The full list of the open-source
-software QuickView uses, and their licenses, is in
-[THIRD-PARTY.md](THIRD-PARTY.md).
+(BSD-2-Clause) colours the source code; bubblewrap (LGPL 2.0 or later) makes
+the jail in which every file is read.  Two external programs are used when
+they are installed, and never linked: `pdftotext`, from Poppler (GPL 2.0 or
+later), for the text of PDFs, and LibreOffice (MPL 2.0) for the exact layout
+of office documents.  The full list of the open-source software QuickView
+uses, and their licences, is in [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Nicolas Vaughan is Associate Professor of Literature at the School of Arts
 and Humanities of the Universidad de los Andes, Bogotá, Colombia.
@@ -167,7 +166,7 @@ checked before it is used.
 ------------
 
 Version 1.0.1 only adds a document, `docs/THIRD-PARTY.md`, with the
-open-source software QuickView uses and the license of each.
+open-source software QuickView uses and the licence of each.
 
 Version 1.0.2 corrects the Dolphin watch, which had kept silent when it
 should have spoken.  It showed one notification at a time and waited for
@@ -227,14 +226,14 @@ missing.  The shadow is now switched off while an HTML page shows.
 11. Comments in PDFs
 --------------------
 
-A PDF with comments came out of the preview without them.  The comments
-that a PDF reader adds (a highlight, a rectangle, a note, a text box) are
-not part of the page: they are kept apart from it, as annotations, each
-with its own drawing, until somebody flattens them into the page.  QtPdf
-draws the annotations only when it is asked to, with a flag, and QuickView
-never asked; so the page was right and the comments were missing.  The
-flag is now set by default, and a setting, then called `pdf_annotations`
-(**Show comments** in the settings window), can leave them out again.  The jailed
+A PDF with comments came out of the preview without them.  The comments that
+a PDF reader adds (a highlight, a rectangle, a note, a text box) are not
+part of the page: they are kept apart from it, as annotations, each with its
+own drawing, until somebody flattens them into the page.  QtPdf draws the
+annotations only when it is asked to, with a flag, and QuickView never
+asked; so the page was right and the comments were missing.  The flag is now
+set by default, and a setting, then called `pdf_annotations` (**Show
+comments** in the settings window), can leave them out again.  The jailed
 worker gets the setting with each job, and the pages with comments are
 cached under another key than those without, so that changing the setting
 never shows a page of the other kind.  A note shows only as its icon: its
@@ -469,35 +468,36 @@ it leaves.
 19. Holes in the letters
 ------------------------
 
-Two days after 1.3.0, a variable font showed white holes in its
-letters, just where two strokes cross: the bar of the A, the middle of
-the &, the stroke through the $.  A variable font keeps the strokes of
-a glyph as contours of their own, laid one over the other.  TrueType
-and CFF fill them by the nonzero rule, so that what is covered twice is
-still covered; a `QPainterPath`, by default, fills by the even-odd rule,
-and leaves empty what is covered twice.  The outlines that 1.3.0 drew,
-to pass the limit of 64 pixels, inherited that default.  One line sets
-the right rule.  The test draws the same glyph twice in the same place:
-with the old rule it disappeared entirely, with the new one it is the
-same as a single glyph.  This is version 1.3.1.
+Two days after 1.3.0, a variable font showed white holes in its letters,
+just where two strokes cross: the bar of the A, the middle of the &, the
+stroke through the $.  A variable font keeps the strokes of a glyph as
+contours of their own, laid one over the other.  TrueType and CFF fill them
+by the nonzero rule, so that what is covered twice is still covered; a
+`QPainterPath`, by default, fills by the even-odd rule, and leaves empty
+what is covered twice.  The outlines that 1.3.0 drew, to pass the limit of
+64 pixels, inherited that default.  One line sets the right rule.  The test
+draws the same glyph twice in the same place: with the old rule it
+disappeared entirely, with the new one it is the same as a single glyph.
+This is version 1.3.2.
 
 Testing
 -------
 
-There are 680 automatic tests, in 44 files, which run without a display
-(the Qt ones run offscreen); GitHub Actions runs them with each push.
-`tools/test.py` runs every file in a process of its own, all at once, so
-the suite takes about as long as its slowest file, some twenty seconds.  They cover the routing of each kind of file, the
-decoders, the jail and the checks of what comes out of it, the cache, the
-settings, the font pages and the information tools (each started in the
-real jail), the comments of PDFs and documents, the text selection, the zoom, the index sheet, the Dolphin
+There are 680 automatic tests, in 44 files, which run without a display (the
+Qt ones run offscreen); GitHub Actions runs them with each push.
+`tools/test.py` runs every file in a process of its own, all at once, so the
+suite takes about as long as its slowest file, some twenty seconds.  They
+cover the routing of each kind of file, the decoders, the jail and the
+checks of what comes out of it, the cache, the settings, the font pages and
+the information tools (each started in the real jail), the comments of PDFs
+and documents, the text selection, the zoom, the index sheet, the Dolphin
 shortcut and its watch (with stand-ins, so that no test sends anything on
-the real session bus), the install from a checkout, the package, the release script and the signing
-of a release (with a key made in the test), and the cases of the security
-audit: file names with markup, Qt options among the files, the modes of
-the cache and the logs, the socket's folder, and a tree that changes
-during a release.  The tests of
-LibreOffice run only where it is installed.
+the real session bus), the install from a checkout, the package, the release
+script and the signing of a release (with a key made in the test), and the
+cases of the security audit: file names with markup, Qt options among the
+files, the modes of the cache and the logs, the socket's folder, and a tree
+that changes during a release.  The tests of LibreOffice run only where it
+is installed.
 
 The new worker operations were also tried inside the real jail, and the
 views were checked by eye, by saving pictures of the panel drawn
