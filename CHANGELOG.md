@@ -4,7 +4,7 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
-## Unreleased
+## 1.4.0 — 2027-01-02
 
 - **SVG drawings are previewed as vectors.** A small one, such as a 16×16
   icon, is enlarged until its longest side is 512 px, and zooming (or a
