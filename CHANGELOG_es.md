@@ -4,6 +4,17 @@ Los cambios notables de QuickView. Cada versión tiene una etiqueta firmada
 (vX.Y.Z), y sus paquetes están en https://github.com/nivaca/QuickView/releases;
 las primeras entradas, de antes de las etiquetas, llevan fecha.
 
+## Sin publicar
+
+- **Más archivos `.xls` se abren como cuadrícula.** Muchos programas guardan
+  otra cosa con ese nombre: el XML de Excel 2003 y las tablas HTML los
+  convierte ahora LibreOffice, y el texto separado por tabuladores, comas o
+  puntos y comas se lee en la jaula, en UTF-16, UTF-8 o Windows-1252
+  (`_export_kind` y `_text_sheet` en `renderers/sheets.py`). Antes solo
+  mostraban la ficha.
+- Un `.xls` binario con un zip incrustado cerca del final se tomaba por un
+  xlsx y perdía la cuadrícula; ahora se mira primero su propia firma.
+
 ## 1.4.0 — 2027-01-02
 
 - **Los SVG se ven como dibujos vectoriales.** Uno pequeño, como un icono de

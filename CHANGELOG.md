@@ -4,6 +4,17 @@ All notable changes to QuickView. Each version has a signed tag (vX.Y.Z),
 and its packages are at https://github.com/nivaca/QuickView/releases; the
 first entries, before there were tags, are dated.
 
+## Unreleased
+
+- **More `.xls` files open as a grid.** Many programs save something else
+  under that name: Excel 2003 XML and HTML tables are now converted by
+  LibreOffice, and text separated by tabs, commas or semicolons is read in
+  the jail, in UTF-16, UTF-8 or Windows-1252 (`renderers/sheets.py`
+  `_export_kind`, `_text_sheet`). Before, they showed only the metadata
+  card.
+- A binary `.xls` with a zip embedded near its end was taken for an xlsx and
+  lost its grid; its own signature is now checked first.
+
 ## 1.4.0 — 2027-01-02
 
 - **SVG drawings are previewed as vectors.** A small one, such as a 16×16

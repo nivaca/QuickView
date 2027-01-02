@@ -289,6 +289,66 @@ class Bounds(unittest.TestCase):
             read(b"not a zip at all")
 
 
+class Exports(unittest.TestCase):
+    """An .xls that is no workbook, as many programs export them."""
+
+    def read(self, data, name="report.xls", **kw):
+        with tempfile.TemporaryFile() as fh:
+            fh.write(data)
+            fh.flush()
+            return renderers.read_workbook(fh.fileno(), name, **kw)
+
+    def rows(self, data, **kw):
+        return self.read(data, **kw)["sheets"][0]["rows"]
+
+    def test_separated_text_in_its_usual_encodings(self):
+        want = [["Año", "Nota"], ["Sí", "4,80"]]
+        for label, text, encoding in (
+            ("tabs, UTF-16", "Año\tNota\r\nSí\t4,80\r\n", "utf-16"),
+            ("quoted tabs", '"Año"\t"Nota"\n"Sí"\t"4,80"\n', "utf-16"),
+            ("commas, UTF-8", 'Año,Nota\nSí,"4,80"\n', "utf-8"),
+            ("commas, BOM", 'Año,Nota\nSí,"4,80"\n', "utf-8-sig"),
+            ("semicolons, cp1252", "Año;Nota\nSí;4,80\n", "cp1252"),
+            ("sep= line", "sep=;\r\nAño;Nota\r\nSí;4,80\r\n", "utf-8"),
+        ):
+            with self.subTest(label):
+                self.assertEqual(self.rows(text.encode(encoding)), want)
+
+    def test_text_needs_no_suite_and_keeps_leading_zeros(self):
+        rows = self.rows(b"code\tn\n00123\t1\n", engine="builtin")
+        self.assertEqual(rows[1], ["00123", "1"])
+
+    def test_a_separator_inside_quotes_does_not_count(self):
+        self.assertEqual(self.rows(b'"a;b;c",d\n1,2\n')[0], ["a;b;c", "d"])
+
+    def test_text_is_bounded(self):
+        sheet = self.read(b"x\ty\n" * (renderers.SHEET_MAX_ROWS + 5))["sheets"][0]
+        self.assertEqual(len(sheet["rows"]), renderers.SHEET_MAX_ROWS)
+        self.assertTrue(sheet["clipped"])
+        wide = self.read(b"\t".join([b"x"] * 500))["sheets"][0]
+        self.assertEqual(wide["cols"], renderers.SHEET_MAX_COLS)
+        self.assertTrue(wide["clipped"])
+
+    def test_what_is_not_a_table_is_refused(self):
+        for label, data in (("binary", b"\x09\x08\x00\x01" * 50),
+                            ("other XML", b'<?xml version="1.0"?><svg/>'),
+                            ("empty", b"")):
+            with self.subTest(label), self.assertRaises(RuntimeError):
+                self.read(data)
+
+    def test_the_kind_comes_from_the_content(self):
+        office = "urn:schemas-microsoft-com:office:spreadsheet"
+        for data, kind in (
+            ('<?xml version="1.0"?><Workbook xmlns="%s"/>' % office, "xml"),
+            ("\n<html><body><table></table></body></html>", "html"),
+            ('<?xml version="1.0"?><html xmlns="x"/>', "html"),
+            ("a\tb\n", "text"),
+        ):
+            with self.subTest(kind=kind, data=data):
+                self.assertEqual(
+                    renderers._export_kind(io.BytesIO(data.encode())), kind)
+
+
 class Alignment(unittest.TestCase):
     def test_a_column_of_numbers_aligns_right(self):
         book = read(build_xlsx([(

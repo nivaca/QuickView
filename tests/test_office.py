@@ -753,6 +753,45 @@ class RealSuiteFormats(unittest.TestCase):
             book = renderers.read_workbook(fh.fileno(), "sheet.xls")
         self.assertEqual(book["sheets"][0]["rows"], [["a", "b"], ["1", "2"]])
 
+    def read_xls(self, data):
+        with tempfile.TemporaryFile() as fh:
+            fh.write(data)
+            fh.flush()
+            return renderers.read_workbook(fh.fileno(), "report.xls")
+
+    def test_excel_2003_xml_named_xls_reads_as_a_grid(self):
+        book = self.read_xls((
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<?mso-application progid="Excel.Sheet"?>\n'
+            '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '
+            'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'
+            '<Worksheet ss:Name="Año"><Table><Row>'
+            '<Cell><Data ss:Type="String">Título</Data></Cell>'
+            '<Cell ss:Index="3"><Data ss:Type="Number">7</Data></Cell>'
+            '</Row></Table></Worksheet></Workbook>').encode())
+        self.assertEqual(book["sheets"][0]["name"], "Año")
+        self.assertEqual(book["sheets"][0]["rows"], [["Título", "", "7"]])
+
+    def test_an_html_table_named_xls_reads_as_a_grid(self):
+        book = self.read_xls(
+            b"<html><body><table><tr><th>a</th><th>b</th></tr>"
+            b"<tr><td>x</td><td>2</td></tr></table></body></html>")
+        self.assertEqual(book["sheets"][0]["rows"], [["a", "b"], ["x", "2"]])
+
+    def test_an_xls_that_ends_in_a_zip_is_still_an_xls(self):
+        # Como el tema que Excel incrusta: is_zipfile lo toma por un zip.
+        path = os.path.join(self.tmp.name, "sheet.xls")
+        if not os.path.exists(path):
+            self.skipTest("this LibreOffice cannot write sheet.xls")
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, "w") as zf:
+            zf.writestr("theme/theme1.xml", "<theme/>")
+        with open(path, "rb") as fh:
+            data = fh.read() + inner.getvalue()
+        self.assertTrue(zipfile.is_zipfile(io.BytesIO(data)))
+        self.assertEqual(self.read_xls(data)["sheets"][0]["rows"],
+                         [["a", "b"], ["1", "2"]])
+
     def test_the_builtin_setting_keeps_a_legacy_xls_from_the_suite(self):
         path = os.path.join(self.tmp.name, "sheet.xls")
         if not os.path.exists(path):

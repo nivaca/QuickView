@@ -22,6 +22,7 @@ from .suite import (
     office_suite,
     _office_suite_kind,
     _suite_convert,
+    _OLE_MAGIC,
 )
 
 
@@ -40,6 +41,10 @@ SHEET_MAX_COLS = 64
 
 
 SHEET_MAX_CELL_CHARS = 512
+
+
+# Lo que se lee de un .xls que es texto: de sobra para SHEET_MAX_ROWS filas.
+SHEET_TEXT_MAX_BYTES = 8 * 1024 * 1024
 
 
 # Excel's epoch is 1899-12-30: 1900 is treated as a leap year by the format,
@@ -74,15 +79,27 @@ def read_workbook(fd: int, name: str = "", engine: str = "libreoffice") -> dict:
     engine allows it, it converts the workbook to xlsx in the jail, and the
     xlsx reader below reads that — so an old workbook gets the same grid
     and tabs as a new one, number formats included.
+
+    Many programs save something else under that name: Excel 2003 XML or an
+    HTML table, which LibreOffice converts too, or plain separated text,
+    which is read here (see _export_kind).
     """
     import tempfile
     import zipfile
 
     with _rewound(fd) as fh:
-        if zipfile.is_zipfile(fh):
+        # The OLE signature goes first: an .xls with a zip embedded near its
+        # end (the theme, for instance) also passes for a zip file.
+        ole = fh.read(len(_OLE_MAGIC)) == _OLE_MAGIC
+        export = ""
+        if not ole and name.lower().endswith(".xls"):
+            export = _export_kind(fh)
+        if not ole and zipfile.is_zipfile(fh):
             sheets = _workbook_sheets(fh)
+        elif export == "text":
+            sheets = [_text_sheet(fh)]
         elif (engine != "builtin" and office_suite()
-                and _office_suite_kind(fh) == ".xls"):
+                and (export or _office_suite_kind(fh) == ".xls")):
             with tempfile.TemporaryDirectory(prefix="qv-office-") as tmp:
                 with open(_suite_convert(fh, ".xls", "xlsx", tmp), "rb") as xlsx:
                     sheets = _workbook_sheets(xlsx)
@@ -94,6 +111,87 @@ def read_workbook(fd: int, name: str = "", engine: str = "libreoffice") -> dict:
     if not any(sheet["rows"] for sheet in sheets):
         raise RuntimeError("no cells to show")
     return {"sheets": sheets, "clipped": clipped}
+
+
+def _export_kind(fh) -> str:
+    """What an .xls that is no workbook holds: "xml" (Excel 2003's XML),
+    "html", "text" (separated values), or "" for anything else."""
+    import re
+
+    fh.seek(0)
+    head = _decode_export(fh.read(4096))
+    if head is None:
+        return ""
+    start = head.lstrip().lower()
+    if start.startswith("<?xml") or start.startswith("<workbook"):
+        if "urn:schemas-microsoft-com:office:spreadsheet" in start:
+            return "xml"
+        # Un XHTML también empieza por <?xml; otro XML no es una hoja.
+        return "html" if "<html" in start else ""
+    if re.match(r"<(!doctype html|!--|html|head|meta|style|body|table)", start):
+        return "html"
+    return "text" if start else ""
+
+
+def _decode_export(data: bytes):
+    """The text of an export, or None when the bytes are not text.
+
+    data may be cut anywhere, so a character left in half at its end is
+    dropped rather than taken for an error."""
+    import codecs
+
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        encodings = ("utf-16",)
+    else:
+        # Sin BOM: UTF-8 o, si no lo es, la de Windows en Occidente.
+        encodings = ("utf-8-sig", "cp1252")
+    for encoding in encodings:
+        try:
+            text = codecs.getincrementaldecoder(encoding)().decode(data)
+        except UnicodeDecodeError:
+            continue
+        # Control characters mean a binary file, not a table.
+        if any(ch < " " and ch not in "\t\r\n\f" for ch in text):
+            return None
+        return text
+    return None
+
+
+def _text_sheet(fh) -> dict:
+    """A separated-values export as a single sheet, its cells as written."""
+    import csv
+    import io
+
+    fh.seek(0)
+    data = fh.read(SHEET_TEXT_MAX_BYTES + 1)
+    clipped = len(data) > SHEET_TEXT_MAX_BYTES
+    text = _decode_export(data[:SHEET_TEXT_MAX_BYTES])
+    if text is None:
+        raise RuntimeError("not a spreadsheet")
+
+    first, _, rest = text.partition("\n")
+    if first.lower().startswith("sep=") and len(first.rstrip("\r")) == 5:
+        # Excel's own hint: "sep=;" in the first line, which is no data.
+        delimiter, text = first[4], rest
+    else:
+        # Lo que va entre comillas no cuenta para elegir el separador.
+        bare = "".join(first.split('"')[::2])
+        delimiter = "\t" if "\t" in bare else max(",;", key=bare.count)
+
+    grid = {}
+    try:
+        reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter)
+        for number, row in enumerate(reader, 1):
+            if number > SHEET_MAX_ROWS:
+                clipped = True
+                break
+            # One column over the limit, so that _sheet_payload sees the cut.
+            for col, cell in enumerate(row[:SHEET_MAX_COLS + 1]):
+                if cell.strip():
+                    grid[(number, col)] = cell[:SHEET_MAX_CELL_CHARS]
+    except csv.Error as exc:
+        raise RuntimeError("not a readable table: %s" % exc) from exc
+    return _sheet_payload("Sheet1", grid, clipped)
 
 
 def _workbook_sheets(fh) -> list:

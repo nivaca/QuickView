@@ -102,7 +102,8 @@ https://github.com/MustaphaAlioglou/QuickView
   the workbook formats them — decimals, thousands separators, currency,
   percentages, dates, negatives in brackets — and numeric columns aligned
   right. Old `.xls` workbooks get the same grid and tabs when LibreOffice
-  is installed.
+  is installed, and so do the reports that many programs save as `.xls`
+  without being one: Excel 2003 XML, HTML tables and separated text.
 - **Media plays inline** with a seek bar, decoded and mixed in the jail.
 - **HTML renders** with JavaScript off and the network blocked, and the
   titlebar flips to source view.
@@ -434,7 +435,11 @@ now; a cached preview is ~2 ms.
   `.xls` is converted to xlsx by LibreOffice in the jail and read the same
   way; the grid is cached on disk, since the conversion costs ~0.6 s, and
   the daemon checks a cached grid's shape and bounds before building a table
-  from it. Cells are placed by their own reference, so a sparse row keeps
+  from it. An `.xls` is often something else under that name, so the content
+  decides: Excel 2003 XML and HTML tables are converted by LibreOffice too,
+  and text separated by tabs, commas or semicolons (UTF-16, UTF-8 or
+  Windows-1252) is read in the worker, with its cells as written. Cells are
+  placed by their own reference, so a sparse row keeps
   its columns. Each sheet is bounded (2000 rows, 64 columns, 512 characters
   a cell), so a million-row workbook costs what a small one does. Anything
   that will not parse as a grid — encrypted, corrupt, an unusual shape —
