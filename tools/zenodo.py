@@ -410,10 +410,14 @@ def description_markdown(text: str) -> str:
     return "\n".join(kept) + "\n"
 
 
+# An image in Markdown: its text and its address (a title after the address is ignored)
+IMAGE = re.compile(r"!\[([^\]]+)\]\(([^)\s]+)[^)]*\)")
+
+
 def markdown_html(text: str, base: str | None = None) -> str:
     """A README in Markdown as the HTML Zenodo accepts in a description (p, ul, ol, li, table, pre, code, a,
     strong, em, blockquote: no headings nor images, so a heading is a paragraph in bold, and a block of HTML is
-    left with its text only)."""
+    left with its text only). An image that the text before it announces with a colon becomes a link to it."""
     lines = text.expandtabs(4).splitlines()
     blocks, i = [], 0
     item = re.compile(r"^\s{0,3}([-*+]|\d+[.)])\s+")
@@ -514,7 +518,11 @@ def markdown_html(text: str, base: str | None = None) -> str:
             while i < len(lines) and not starts_block(i):
                 paragraph.append(lines[i].strip())
                 i += 1
-            text_html = inline(" ".join(paragraph), base)
+            source = " ".join(paragraph)
+            # Una imagen anunciada con dos puntos ("... in the window:") queda como enlace, con su texto
+            if blocks and re.search(r":(</\w+>)+$", blocks[-1]) and re.fullmatch(f"({IMAGE.pattern}\\s*)+", source):
+                source = IMAGE.sub(r"[\1](\2)", source)
+            text_html = inline(source, base)
             # (un párrafo de solo una imagen queda vacío)
             if text_html:
                 blocks.append(f"<p>{text_html}</p>")
