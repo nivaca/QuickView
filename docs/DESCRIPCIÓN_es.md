@@ -1,4 +1,4 @@
-# QuickView 1.4.0: descripción
+# QuickView 1.4.1: descripción
 
 ## Análisis
 
@@ -28,9 +28,11 @@ Una fuente (`ttf`, `otf`, `ttc`) se ve como un libro: páginas con su nombre, el
 
 Un SVG no tiene píxeles propios, así que se dibuja al tamaño en que se va a ver: uno pequeño se amplía hasta 512 píxeles de lado, y con el zoom o en una pantalla HiDPI la jaula lo dibuja de nuevo. Si casi todo el dibujo se confunde con el panel, lleva detrás un fondo del tono contrario (`view_image.py`). Si no se puede dibujar, se muestra su código.
 
+Un `.xls` se reconoce por su contenido, pues muchos programas guardan otra cosa con ese nombre: LibreOffice convierte los libros binarios, el XML de Excel 2003 y las tablas HTML, y el trabajador lee el texto separado por tabuladores, comas o puntos y comas (`renderers/sheets.py`).
+
 ## Implementación
 
-Está escrito en Python 3.15 o posterior, con PySide6 (Qt 6, LGPL 3.0), cuyo módulo QtPdf dibuja los PDF con PDFium; Pygments colorea el código, y el cliente rápido está en Rust, con solo su biblioteca estándar. La lista completa del software libre que usa, con sus licencias, está en `docs/THIRD-PARTY.md`. El repositorio tiene 120 archivos y unas 29 200 líneas, de las cuales unas 10 700 son pruebas.
+Está escrito en Python 3.15 o posterior, con PySide6 (Qt 6, LGPL 3.0), cuyo módulo QtPdf dibuja los PDF con PDFium; Pygments colorea el código, y el cliente rápido está en Rust, con solo su biblioteca estándar. La lista completa del software libre que usa, con sus licencias, está en `docs/THIRD-PARTY.md`. El repositorio tiene 120 archivos y unas 29 400 líneas, de las cuales unas 10 800 son pruebas.
 
 ### La jaula y lo que sale de ella
 
@@ -58,7 +60,7 @@ Las páginas HTML se muestran con Qt WebEngine, que las dibuja con Qt Quick, y e
 
 ## Validación
 
-Hay 699 pruebas automáticas, en 45 archivos, que corren sin pantalla (las de Qt usan la plataforma `offscreen`); GitHub Actions las corre con cada push. `tools/test.py` corre cada archivo en un proceso propio, todos a la vez, de modo que la suite tarda lo que su archivo más lento, unos veinte segundos. Cubren el enrutamiento de cada tipo de archivo, los decodificadores, la jaula y la verificación de lo que devuelve, la caché, la configuración, las páginas de las fuentes y las herramientas de **More info…** (cada una arrancada en la jaula real), los comentarios de los PDF y de los documentos, la selección de texto, el zoom, la cuadrícula, el atajo de Dolphin y su vigilante, la instalación desde el código, el paquete, el guion de publicación y la firma de una versión, esta con una clave hecha en la prueba y nunca con la del autor. Las pruebas del vigilante usan sustitutos y no envían nada al bus de sesión real, donde un vigilante instalado las oiría; las de LibreOffice se saltan donde no está instalado.
+Hay 708 pruebas automáticas, en 45 archivos, que corren sin pantalla (las de Qt usan la plataforma `offscreen`); GitHub Actions las corre con cada push. `tools/test.py` corre cada archivo en un proceso propio, todos a la vez, de modo que la suite tarda lo que su archivo más lento, unos veinte segundos. Cubren el enrutamiento de cada tipo de archivo, los decodificadores, la jaula y la verificación de lo que devuelve, la caché, la configuración, las páginas de las fuentes y las herramientas de **More info…** (cada una arrancada en la jaula real), los comentarios de los PDF y de los documentos, la selección de texto, el zoom, la cuadrícula, el atajo de Dolphin y su vigilante, la instalación desde el código, el paquete, el guion de publicación y la firma de una versión, esta con una clave hecha en la prueba y nunca con la del autor. Las pruebas del vigilante usan sustitutos y no envían nada al bus de sesión real, donde un vigilante instalado las oiría; las de LibreOffice se saltan donde no está instalado.
 
 Varias pruebas reproducen fallos encontrados en una revisión completa del código antes de la versión 1.0: la miniatura falsa de una presentación, la tubería con nombre que congelaba el demonio, los nombres de archivo que no son UTF-8, una búsqueda lenta que pintaba sus resultados en el documento siguiente y respuestas malformadas del trabajador. Se comprobó, además, que esas pruebas fallaban con el código anterior. La vista HTML se revisó con capturas de la pantalla real, porque una imagen dibujada por Qt puede mostrar una página que la pantalla no muestra.
 

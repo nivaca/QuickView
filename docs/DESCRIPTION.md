@@ -505,10 +505,32 @@ read its size, so nothing was enlarged, although my tests, which opened
 files by their path, all passed.  The format is now asked for first, and a
 test reads from a descriptor.  This is version 1.4.0.
 
+21. Workbooks only in name
+--------------------------
+
+A report that I had downloaded, with the extension `.xls`, showed only the
+card.  Old Excel workbooks had opened as a grid for a long time, but this
+file was not one: it was the XML that Excel 2003 could write, and the
+program which made the report had given it the old extension.  I then tried
+twenty `.xls` files of my own, this one among them, and six failed.  Four
+were text from the university's gradebook, separated by tabs or commas, in
+UTF-16.
+
+Now the content decides.  LibreOffice converts the XML, and HTML tables too,
+which other programs save under that name.  It cannot be given the text:
+when I tried, it took the UTF-16 for another encoding and spoilt every
+accent.  So the worker reads the text itself, and leaves each cell as it is
+written, with its leading zeros and its decimal commas.
+
+The sixth file was a real workbook.  It had a zip embedded near its end,
+and Python's `is_zipfile`, which looks for the end of an archive, took the
+whole file for an xlsx.  The signature of the old format is now looked at
+first.  This is version 1.4.1.
+
 Testing
 -------
 
-There are 699 automatic tests, in 45 files, which run without a display (the
+There are 708 automatic tests, in 45 files, which run without a display (the
 Qt ones run offscreen); GitHub Actions runs them with each push.
 `tools/test.py` runs every file in a process of its own, all at once, so the
 suite takes about as long as its slowest file, some twenty seconds.  They
@@ -535,4 +557,4 @@ the pixels of the display itself.  The font pages and **More info…** were
 checked the same way, for a PDF, a photo, a song, a video, a document,
 a book and a font, at 96 and at 192 dpi.  The SVG drawings
 were checked there too, at both resolutions.  The repository has 120 files
-and around 29,200 lines of code, of which about 10,700 are tests.
+and around 29,400 lines of code, of which about 10,800 are tests.
