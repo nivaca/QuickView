@@ -6,7 +6,7 @@ las primeras entradas, de antes de las etiquetas, llevan fecha.
 
 ## 1.3.2 — 2027-01-01
 
-- La documentación, revisada en español y en inglés: redacción más llana, y
+- La documentación, revisada en español y en inglés: redacción más sucinta, y
   comillas “ ” en español.
 
 ## 1.3.1 — 2026-12-31
